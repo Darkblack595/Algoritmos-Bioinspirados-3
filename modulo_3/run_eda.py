@@ -12,6 +12,16 @@ from src.data_analysis import (
     analyze_destination_replicas
 )
 
+from src.preference_analysis import (
+    add_preference_features,
+    analyze_ratings,
+    analyze_preference_match,
+    analyze_match_satisfaction,
+    analyze_popularity,
+    analyze_family_preferences,
+    analyze_rating_aggregation
+)
+
 import numpy as np
 import seaborn as sns
 
@@ -77,14 +87,81 @@ def main():
         )
     )
 
-    # 7. Almacenamiento de resultados.
+        # 7. Análisis de preferencias.
+    preference_data = add_preference_features(
+        enriched
+    )
+
+    ratings_summary, rating_frequencies = (
+        analyze_ratings(
+            preference_data,
+            figures_dir
+        )
+    )
+
+    preference_summary, preference_types = (
+        analyze_preference_match(
+            preference_data,
+            data,
+            figures_dir
+        )
+    )
+
+    satisfaction_summary, satisfaction_combined = (
+        analyze_match_satisfaction(
+            preference_data,
+            figures_dir
+        )
+    )
+
+    popularity_summary, popularity_by_name = (
+        analyze_popularity(
+            preference_data,
+            data,
+            figures_dir
+        )
+    )
+
+    family_summary, family_types = (
+        analyze_family_preferences(
+            preference_data,
+            figures_dir
+        )
+    )
+
+    aggregation_summary, aggregation_strategies = (
+        analyze_rating_aggregation(
+            preference_data,
+            config
+        )
+    )
+
+        # 8. Almacenamiento de resultados.
     tables = {
         "integridad_referencial": validation,
         "estadisticas_interacciones": statistics,
         "segmentos_usuarios": segments,
         "concentracion_destinos": concentration,
         "replicas_destinos": replicas.reset_index(),
-        "comparacion_granularidad": granularity
+        "comparacion_granularidad": granularity,
+
+        "resumen_calificaciones": ratings_summary,
+        "frecuencia_calificaciones": rating_frequencies,
+
+        "compatibilidad_preferencias": preference_summary,
+        "preferencias_por_tipo": preference_types,
+
+        "satisfaccion_preferencias": satisfaction_summary,
+        "satisfaccion_combinada": satisfaction_combined,
+
+        "correlacion_popularidad": popularity_summary,
+        "popularidad_por_lugar": popularity_by_name,
+
+        "resumen_grupos_familiares": family_summary,
+        "preferencias_grupos_familiares": family_types,
+
+        "diagnostico_agregacion": aggregation_summary,
+        "estrategias_agregacion": aggregation_strategies
     }
 
     for name, table in tables.items():

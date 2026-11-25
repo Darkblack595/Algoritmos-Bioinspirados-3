@@ -3,3 +3,7 @@
 *.log
 # Datos originales de Kaggle: evitar subirlos accidentalmente
 data/raw/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
