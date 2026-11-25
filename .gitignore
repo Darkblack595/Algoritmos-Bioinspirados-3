@@ -1,5 +1,3 @@
 # Archivos temporales
 .pytest_cache/
 *.log
-# Datos originales de Kaggle: evitar subirlos accidentalmente
-data/raw/
