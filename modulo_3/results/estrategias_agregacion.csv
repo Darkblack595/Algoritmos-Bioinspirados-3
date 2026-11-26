@@ -1,0 +1,5 @@
+Strategy,RelevantPairs,NonRelevantPairs,RelevantPercentage,RelevantUsers
+MeanRating,584,1060,35.523114355231144,448
+MedianRating,595,1049,36.19221411192214,456
+MinRating,561,1083,34.12408759124087,436
+MaxRating,721,923,43.85644768856448,534

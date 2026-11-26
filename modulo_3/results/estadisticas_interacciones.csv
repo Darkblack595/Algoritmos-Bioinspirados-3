@@ -1,0 +1,4 @@
+Source,TotalUsers,TotalDestinations,EventRecords,UniquePairs,ActiveUsers,ActiveDestinations,Density,DensityPercent,SparsityPercent,MinRating,MaxRating
+Reviews,999,1000,999,999,624,651,0.001,0.1,99.9,1,5
+History,999,1000,999,999,642,638,0.001,0.1,99.9,1,5
+Combined,999,1000,1998,1998,858,866,0.002,0.2,99.8,1,5

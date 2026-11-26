@@ -1,0 +1,19 @@
+{
+    "seed": 42,
+    "top_k": 3,
+    "evaluation_k": [1, 2, 3, 4, 5],
+    "relevance_threshold": 4,
+    "few_interactions_threshold": 2,
+    "rating_aggregation": "mean",
+    "cold_validation_fraction": 0.10,
+    "cold_test_fraction": 0.10,
+    "training_seeds": {
+        "start": 100,
+        "count": 30
+    },
+    "raw_data_dir": "data/raw/modulo_3",
+    "processed_data_dir": "data/processed/modulo_3",
+    "results_dir": "modulo_3/results",
+    "figures_dir": "modulo_3/figures",
+    "models_dir": "modulo_3/models"
+}

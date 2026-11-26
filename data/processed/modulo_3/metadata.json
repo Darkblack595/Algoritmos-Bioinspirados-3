@@ -1,0 +1,23 @@
+{
+    "dataset": "amanmehra23/travelrecommendation-dataset",
+    "partition_seed": 42,
+    "relevance_threshold": 4,
+    "rating_aggregation": "mean",
+    "cold_validation_fraction": 0.1,
+    "cold_test_fraction": 0.1,
+    "catalog_size": 5,
+    "total_users": 999,
+    "total_pairs": 1644,
+    "sha256": {
+        "users.csv": "32e5811b58581e58839b85359f00c769960e8575aff184bca445107839e66479",
+        "catalog.csv": "fb082479583370e6812c5106a6932a83cf82cd01b23c8730add8972c82d68806",
+        "destination_mapping.csv": "c68211831623e6f3151b9efa3e0c382d1467a43046645bfdca872cf0fbb1e741",
+        "interactions.csv": "2b1922fd372e7bb6228590a6446d8a31fc7376e5274288d821a5b70fd659a141",
+        "user_segments.csv": "c49af9d563681474cb6597755df044687ec7e892fe8b81094105e41a1af79e88",
+        "cold_test.csv": "e8b3acc97257ec5f0662823fdab2829cf548263d8491a7e26c43639633fd4468",
+        "cold_validation.csv": "b9314ba0a5ca62e6703e4f79c4d5ef18a9678de5c3b4cd6c6295bde129a2fce2",
+        "validation.csv": "c1206e78b37767ddefaa127ffced8151836f3182afeb89b5c0cf0aa524298cb3",
+        "train.csv": "f380997c20a020f2105e2e05e4b65bae7d6e7ba10330f5b09f31a7061f6e0052",
+        "test.csv": "5d6641d7cbdb88b4d13fdeec4c6bdb5cddec3125f33fe4a90cc4790a00b7c0f3"
+    }
+}
