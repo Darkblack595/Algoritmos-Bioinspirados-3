@@ -84,3 +84,31 @@ python modulo_3/plot_baselines.py
 ```
 
 Las figuras se generan a partir de los resultados experimentales almacenados, sin necesidad de volver a ajustar los modelos.
+
+## Recomendador neuronal híbrido: experimento piloto
+
+Para entrenar la configuración inicial del recomendador neuronal híbrido:
+
+```bash
+python modulo_3/run_neural_pilot.py
+```
+
+La arquitectura, la tasa de aprendizaje, las dimensiones de los embeddings, el tamaño de los minibatches, la regularización, la ponderación de clases y la probabilidad de enmascaramiento se especifican en la sección `neural_model` del archivo `config.json`.
+
+El modelo se implementa mediante NumPy e incorpora propagación hacia adelante, retropropagación y optimización mediante Adam.
+
+El modelo piloto ajustado se almacena en `modulo_3/models/neural_pilot.json`.
+
+Para regenerar las figuras de aprendizaje y comparación preliminar:
+
+```bash
+python modulo_3/plot_neural_pilot.py
+```
+
+Las figuras se generan a partir de los resultados almacenados, sin necesidad de reentrenamiento.
+
+Las pruebas unitarias incluyen verificaciones numéricas de los gradientes, reproducibilidad, tratamiento de usuarios nuevos y persistencia del modelo.
+
+```bash
+python -m unittest discover -s modulo_3/tests -v
+```
