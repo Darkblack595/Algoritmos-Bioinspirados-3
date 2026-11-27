@@ -38,5 +38,18 @@
             "strategy": "smoothed_rate",
             "alpha": 50
         }
-    ]
+    ],
+    "matrix_factorization": {
+        "factor_dimensions": [1, 2, 4],
+        "learning_rates": [0.01, 0.03],
+        "regularizations": [0.01, 0.1],
+        "epochs": 80,
+        "search_seeds": [100, 101, 102],
+        "final_model_seed": 100,
+        "bias_only": {
+            "n_factors": 0,
+            "learning_rate": 0.01,
+            "regularization": 0.1
+        }
+    }
 }

@@ -6,7 +6,10 @@ from src.data_analysis import (
 )
 
 from src.evaluation_plots import (
-    plot_ranking_metrics
+    plot_ranking_metrics,
+    plot_factorization_learning,
+    plot_factorization_search,
+    plot_baseline_variability
 )
 
 
@@ -27,8 +30,17 @@ def main():
         exist_ok=True
     )
 
-    results = pd.read_csv(
+    popularity = pd.read_csv(
         results_dir / "metricas_popularidad.csv"
+    )
+
+    factorization = pd.read_csv(
+        results_dir / "metricas_factorizacion.csv"
+    )
+
+    results = pd.concat(
+        [popularity, factorization],
+        ignore_index=True
     )
 
     for split in [
@@ -42,6 +54,41 @@ def main():
             figures_dir /
             f"baselines_{split}.png"
         )
+
+        history = pd.read_csv(
+        results_dir /
+        "aprendizaje_factorizacion.csv"
+    )
+
+    search = pd.read_csv(
+        results_dir /
+        "busqueda_factorizacion.csv"
+    )
+
+    seed_metrics = pd.read_csv(
+        results_dir /
+        "metricas_factorizacion_semillas.csv"
+    )
+
+    plot_factorization_learning(
+        history,
+        figures_dir /
+        "aprendizaje_factorizacion.png"
+    )
+
+    plot_factorization_search(
+        search,
+        figures_dir /
+        "busqueda_factorizacion.png"
+    )
+
+    plot_baseline_variability(
+        popularity,
+        seed_metrics,
+        config["top_k"],
+        figures_dir /
+        "variabilidad_baselines.png"
+    )
 
     print("Figuras generadas correctamente.")
 
