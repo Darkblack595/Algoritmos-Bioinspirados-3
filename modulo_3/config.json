@@ -52,19 +52,43 @@
             "regularization": 0.1
         }
     },
-"neural_model": {
-    "user_embedding_dim": 2,
-    "item_embedding_dim": 2,
-    "hidden_units": 8,
-    "learning_rate": 0.003,
-    "regularization": 0.001,
-    "batch_size": 64,
-    "epochs": 100,
-    "user_mask_probability": 0.3,
-    "class_weighting": true,
-    "beta1": 0.9,
-    "beta2": 0.999,
-    "epsilon": 1e-8,
-    "seed": 100
-}
+    "neural_model": {
+        "user_embedding_dim": 2,
+        "item_embedding_dim": 2,
+        "hidden_units": 8,
+        "learning_rate": 0.003,
+        "regularization": 0.001,
+        "batch_size": 64,
+        "epochs": 100,
+        "user_mask_probability": 0.3,
+        "class_weighting": true,
+        "beta1": 0.9,
+        "beta2": 0.999,
+        "epsilon": 1e-8,
+        "seed": 100
+    },
+    "neural_search": {
+        "max_epochs": 150,
+        "min_epochs": 40,
+        "patience": 25,
+        "min_delta": 0.0001,
+        "search_seeds": [100, 101, 102],
+        "final_model_seed": 100,
+        "warm_weight": 0.5,
+        "configurations": [
+            {},
+            {"user_embedding_dim": 1},
+            {"user_embedding_dim": 4},
+            {"item_embedding_dim": 1},
+            {"item_embedding_dim": 4},
+            {"hidden_units": 4},
+            {"hidden_units": 16},
+            {"learning_rate": 0.001},
+            {"learning_rate": 0.01},
+            {"regularization": 0.01},
+            {"user_mask_probability": 0.0},
+            {"user_mask_probability": 0.6},
+            {"class_weighting": false}
+        ]
+    }
 }

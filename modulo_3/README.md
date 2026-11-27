@@ -112,3 +112,45 @@ Las pruebas unitarias incluyen verificaciones numéricas de los gradientes, repr
 ```bash
 python -m unittest discover -s modulo_3/tests -v
 ```
+
+## Optimización del recomendador neuronal híbrido
+
+Para ejecutar la búsqueda de hiperparámetros, seleccionar la mejor configuración y entrenar las treinta instancias finales:
+
+```bash
+python modulo_3/run_neural.py
+```
+
+Los hiperparámetros de referencia se encuentran en la sección `neural_model` de `config.json`, mientras que la estrategia de búsqueda y los parámetros de parada temprana se encuentran en `neural_search`.
+
+La selección del modelo utiliza NDCG@3 sobre validación warm start.
+
+Los modelos entrenados se almacenan en `modulo_3/models/`. La instancia representativa se guarda como `hybrid_neural.json`.
+
+## Demostración neuronal sin reentrenamiento
+
+```bash
+python modulo_3/run_neural.py --demo
+```
+
+El comando carga el modelo representativo y calcula sus métricas de validación utilizando los datos procesados locales.
+
+No requiere entrenamiento ni descarga de datos.
+
+## Generación de figuras neuronales
+
+```bash
+python modulo_3/plot_neural.py
+```
+
+El comando genera las figuras de arquitectura, aprendizaje, búsqueda de hiperparámetros, comparación de modelos, variabilidad y proyección PCA de embeddings.
+
+Las figuras se obtienen a partir de los modelos entrenados y los resultados experimentales almacenados.
+
+## Pruebas de funcionamiento
+
+```bash
+python -m unittest discover -s modulo_3/tests -v
+```
+
+Las pruebas incluyen verificaciones de gradientes, optimización mediante Adam, persistencia de modelos, parada temprana, restauración de parámetros y equivalencia de las métricas de evaluación.
