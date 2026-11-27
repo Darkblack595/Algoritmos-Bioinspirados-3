@@ -56,3 +56,31 @@ El archivo `metadata.json` registra los parámetros de procesamiento y los hashe
 ## Estado del desarrollo
 
 El análisis exploratorio se encuentra completado y se está implementando el preprocesamiento. Las instrucciones de entrenamiento, evaluación y demostración serán incorporadas conforme se desarrollen los modelos.
+
+## Pruebas de las métricas de evaluación
+
+Desde la raíz del repositorio:
+
+```bash
+python -m unittest discover -s modulo_3/tests -v
+```
+
+## Modelo de referencia por popularidad
+
+Para ajustar y comparar las configuraciones del recomendador por popularidad:
+
+```bash
+python modulo_3/run_popularity.py
+```
+
+El experimento utiliza exclusivamente los datos procesados locales. La configuración ganadora se selecciona mediante NDCG@3 sobre validación y se almacena en `modulo_3/models/popularity.json`.
+
+Los hiperparámetros y las estrategias evaluadas se especifican en `modulo_3/config.json`.
+
+## Regeneración de figuras de los modelos de referencia
+
+```bash
+python modulo_3/plot_baselines.py
+```
+
+Las figuras se generan a partir de los resultados experimentales almacenados, sin necesidad de volver a ajustar los modelos.

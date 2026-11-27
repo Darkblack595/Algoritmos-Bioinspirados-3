@@ -15,5 +15,28 @@
     "processed_data_dir": "data/processed/modulo_3",
     "results_dir": "modulo_3/results",
     "figures_dir": "modulo_3/figures",
-    "models_dir": "modulo_3/models"
+    "models_dir": "modulo_3/models",
+    "selection_metric": "NDCG",
+    "popularity_search": [
+        {
+            "strategy": "count",
+            "alpha": 0
+        },
+        {
+            "strategy": "positive_count",
+            "alpha": 0
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 0
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 10
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 50
+        }
+    ]
 }
