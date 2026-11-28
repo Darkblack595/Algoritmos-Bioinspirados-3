@@ -154,3 +154,37 @@ python -m unittest discover -s modulo_3/tests -v
 ```
 
 Las pruebas incluyen verificaciones de gradientes, optimización mediante Adam, persistencia de modelos, parada temprana, restauración de parámetros y equivalencia de las métricas de evaluación.
+
+## Evaluación experimental definitiva
+
+Para evaluar los modelos seleccionados sobre las particiones de prueba:
+
+```bash
+python modulo_3/run_final_evaluation.py
+```
+
+Este procedimiento evalúa 61 modelos previamente entrenados: una instancia de popularidad, 30 instancias de factorización de matrices y 30 instancias neuronales.
+
+La evaluación no requiere reentrenamiento ni descarga de datos.
+
+Los resultados se almacenan en `modulo_3/results/final/`, incluyendo métricas por usuario, estadísticas entre semillas, rankings, exposición de destinos, concentración de recomendaciones y un inventario de los modelos evaluados.
+
+## Demostración de la evaluación
+
+```bash
+python modulo_3/run_final_evaluation.py --demo
+```
+
+Este comando evalúa solamente las tres instancias representativas y no sobrescribe los resultados del experimento completo.
+
+## Figuras de evaluación definitiva
+
+```bash
+python modulo_3/plot_final_evaluation.py
+```
+
+El procedimiento genera las figuras comparativas de métricas, variabilidad, cobertura y concentración en `modulo_3/figures/final/`, utilizando los resultados previamente almacenados.
+
+## Notebook de evaluación
+
+El notebook `05_evaluacion_definitiva.ipynb` contiene la inspección de los resultados finales, las comparaciones entre modelos, el análisis de segmentos y las verificaciones de consistencia de los rankings.

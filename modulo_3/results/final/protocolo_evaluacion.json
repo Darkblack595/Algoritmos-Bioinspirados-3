@@ -1,0 +1,23 @@
+{
+  "SelectionK": 3,
+  "EvaluationK": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "RepresentativeSeeds": {
+    "Popularity": -1,
+    "MatrixFactorization": 100,
+    "HybridNeural": 100
+  },
+  "RelevanceThreshold": 4,
+  "FewInteractionsThreshold": 2,
+  "SelectionCriterion": "WarmNDCG",
+  "ModelsEvaluated": 61,
+  "Retraining": false,
+  "ProcessedMetadataSHA256": "2967963902892686dca60198c0e0b312ae9782d36e7570a8e1e2322dc22a1e5e",
+  "ConfigSHA256": "cb088d09a022351a42702241bbb1d20fab8735b1880cb06828e03ad9919cb97f",
+  "TotalSeconds": 12.50038289999975
+}
