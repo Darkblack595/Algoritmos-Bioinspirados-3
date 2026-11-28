@@ -1,0 +1,6 @@
+ItemID,Name,Type,CompatibleUsers,PriorityUsers,MeanNeuralScore,ColdUsers,WarmUsers,PriorityRate,BestTimeToVisit,SeasonCompatible
+4,Taj Mahal,Historical,532,377,0.4701536041696896,204,328,0.7086466165413534,Nov-Feb,True
+1,Jaipur City,City,266,150,0.4393487579696588,102,164,0.5639097744360902,Oct-Mar,True
+0,Goa Beaches,Beach,264,264,0.555943453774145,102,162,1.0,Nov-Mar,True
+2,Kerala Backwaters,Nature,263,148,0.4696066735213912,109,154,0.5627376425855514,Sep-Mar,True
+3,Leh Ladakh,Adventure,266,179,0.4771346274493611,109,157,0.6729323308270677,Apr-Jun,False

@@ -15,5 +15,115 @@
     "processed_data_dir": "data/processed/modulo_3",
     "results_dir": "modulo_3/results",
     "figures_dir": "modulo_3/figures",
-    "models_dir": "modulo_3/models"
+    "models_dir": "modulo_3/models",
+    "selection_metric": "NDCG",
+    "popularity_search": [
+        {
+            "strategy": "count",
+            "alpha": 0
+        },
+        {
+            "strategy": "positive_count",
+            "alpha": 0
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 0
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 10
+        },
+        {
+            "strategy": "smoothed_rate",
+            "alpha": 50
+        }
+    ],
+    "matrix_factorization": {
+        "factor_dimensions": [1, 2, 4],
+        "learning_rates": [0.01, 0.03],
+        "regularizations": [0.01, 0.1],
+        "epochs": 80,
+        "search_seeds": [100, 101, 102],
+        "final_model_seed": 100,
+        "bias_only": {
+            "n_factors": 0,
+            "learning_rate": 0.01,
+            "regularization": 0.1
+        }
+    },
+    "neural_model": {
+        "user_embedding_dim": 2,
+        "item_embedding_dim": 2,
+        "hidden_units": 8,
+        "learning_rate": 0.003,
+        "regularization": 0.001,
+        "batch_size": 64,
+        "epochs": 100,
+        "user_mask_probability": 0.3,
+        "class_weighting": true,
+        "beta1": 0.9,
+        "beta2": 0.999,
+        "epsilon": 1e-8,
+        "seed": 100
+    },
+    "neural_search": {
+        "max_epochs": 150,
+        "min_epochs": 40,
+        "patience": 25,
+        "min_delta": 0.0001,
+        "search_seeds": [100, 101, 102],
+        "final_model_seed": 100,
+        "warm_weight": 0.5,
+        "configurations": [
+            {},
+            {"user_embedding_dim": 1},
+            {"user_embedding_dim": 4},
+            {"item_embedding_dim": 1},
+            {"item_embedding_dim": 4},
+            {"hidden_units": 4},
+            {"hidden_units": 16},
+            {"learning_rate": 0.001},
+            {"learning_rate": 0.01},
+            {"regularization": 0.01},
+            {"user_mask_probability": 0.0},
+            {"user_mask_probability": 0.6},
+            {"class_weighting": false}
+        ]
+    },
+    "business_analysis": {
+        "preference_epsilon": 0.01,
+        "campaign_month": 11,
+        "example_seed": 42,
+        "route_capacity": {
+            "monthly_users": 1000,
+            "warm_fraction": 0.6,
+            "average_party_size": 2,
+            "capacity_by_item": {
+                "0": 50,
+                "1": 50,
+                "2": 50,
+                "3": 50,
+                "4": 50
+            },
+            "conversion_rates": [0.05, 0.10, 0.15]
+        },
+        "campaign_scenarios": [
+            {
+                "name": "Conservative",
+                "contact_rate": 0.5,
+                "conversion_rate": 0.02
+            },
+            {
+                "name": "Intermediate",
+                "contact_rate": 0.7,
+                "conversion_rate": 0.05
+            },
+            {
+                "name": "Optimistic",
+                "contact_rate": 0.9,
+                "conversion_rate": 0.10
+            }
+        ]
+    }
 }
