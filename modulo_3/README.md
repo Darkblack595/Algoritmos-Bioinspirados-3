@@ -188,3 +188,40 @@ El procedimiento genera las figuras comparativas de métricas, variabilidad, cob
 ## Notebook de evaluación
 
 El notebook `05_evaluacion_definitiva.ipynb` contiene la inspección de los resultados finales, las comparaciones entre modelos, el análisis de segmentos y las verificaciones de consistencia de los rankings.
+
+## Análisis de negocio
+
+Para ejecutar los experimentos comerciales del módulo:
+
+```bash
+python modulo_3/run_business.py
+```
+
+El procedimiento incluye:
+
+- Comparación de estrategias de recomendación cold start.
+- Selección reproducible de cinco perfiles representativos.
+- Generación de recomendaciones y análisis de compatibilidad.
+- Simulación de demanda y capacidad operativa.
+- Selección del destino para una campaña promocional.
+- Construcción del segmento objetivo y estimación de conversiones hipotéticas.
+
+Los parámetros comerciales se encuentran en la sección `business_analysis` de `config.json`.
+
+Los resultados se almacenan en `modulo_3/results/business/`.
+
+No se requiere reentrenar los modelos.
+
+## Figuras del análisis comercial
+
+```bash
+python modulo_3/plot_business.py
+```
+
+Las figuras se generan a partir de los resultados almacenados y se guardan en `modulo_3/figures/business/`.
+
+## Notebook de análisis comercial
+
+El notebook `06_analisis_negocio.ipynb` contiene la inspección de las estrategias de recomendación, los perfiles representativos, los escenarios de capacidad y la campaña seleccionada.
+
+Las tasas de conversión, capacidades y volúmenes de clientes utilizados en las simulaciones corresponden a supuestos ilustrativos y no a estimaciones comerciales verificadas.

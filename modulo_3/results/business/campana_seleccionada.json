@@ -1,0 +1,12 @@
+{
+  "ItemID": 4,
+  "Destination": "Taj Mahal",
+  "Type": "Historical",
+  "Month": 11,
+  "CompatibleUsers": 532,
+  "PriorityUsers": 377,
+  "WarmUsers": 328,
+  "ColdUsers": 204,
+  "SelectionCriterion": "Season compatibility, compatible audience size, neural priority audience, item ID",
+  "ConversionRatesAreHypothetical": true
+}

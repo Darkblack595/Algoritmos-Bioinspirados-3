@@ -1,0 +1,13 @@
+Segment,Scenario,AudienceSize,ContactRate,ConversionRate,ExpectedContacts,ExpectedBookings,ExpectedPassengers
+All compatible users,Conservative,532,0.5,0.02,266.0,5.32,13.030000000000001
+All compatible users,Intermediate,532,0.7,0.05,372.4,18.62,45.605
+All compatible users,Optimistic,532,0.9,0.1,478.8,47.88,117.27000000000001
+Neural priority users,Conservative,377,0.5,0.02,188.5,3.77,10.36
+Neural priority users,Intermediate,377,0.7,0.05,263.9,13.195,36.26
+Neural priority users,Optimistic,377,0.9,0.1,339.3,33.93,93.24000000000001
+Warm users,Conservative,328,0.5,0.02,164.0,3.2800000000000002,8.22
+Warm users,Intermediate,328,0.7,0.05,229.6,11.48,28.77
+Warm users,Optimistic,328,0.9,0.1,295.2,29.52,73.98
+Cold users,Conservative,204,0.5,0.02,102.0,2.04,4.8100000000000005
+Cold users,Intermediate,204,0.7,0.05,142.79999999999998,7.14,16.835
+Cold users,Optimistic,204,0.9,0.1,183.6,18.36,43.290000000000006

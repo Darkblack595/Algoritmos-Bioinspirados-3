@@ -1,0 +1,6 @@
+Profile,UserID,Preferences,NumberOfAdults,NumberOfChildren,Pref_adventure,Pref_beach,Pref_city,Pref_historical,Pref_nature,TrainInteractions
+Beach and history - low activity,115,"Beaches, Historical",1,1,0,1,0,1,0,1
+Nature and adventure - low activity,794,"Nature, Adventure",2,1,1,0,0,0,1,1
+City and history - high activity,474,"City, Historical",2,2,0,0,1,1,0,3
+Family with children,433,"Beaches, Historical",2,1,0,1,0,1,0,2
+New user,483,"City, Historical",1,1,0,0,1,1,0,0

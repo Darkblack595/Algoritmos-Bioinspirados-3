@@ -1,0 +1,57 @@
+UserID,Profile,Model,Position,ItemID,Name,Type,Score,PreferenceMatch,TrainInteractions
+115,Beach and history - low activity,Popularity,1,0,Goa Beaches,Beach,31.0,True,1
+115,Beach and history - low activity,Popularity,2,1,Jaipur City,City,28.0,False,1
+115,Beach and history - low activity,Popularity,3,4,Taj Mahal,Historical,25.0,True,1
+115,Beach and history - low activity,MatrixFactorization,1,2,Kerala Backwaters,Nature,2.8842136797179316,False,1
+115,Beach and history - low activity,MatrixFactorization,2,1,Jaipur City,City,2.3624867701445895,False,1
+115,Beach and history - low activity,MatrixFactorization,3,4,Taj Mahal,Historical,2.309468336187435,True,1
+115,Beach and history - low activity,HybridNeural,1,0,Goa Beaches,Beach,0.5733774096201456,True,1
+115,Beach and history - low activity,HybridNeural,2,2,Kerala Backwaters,Nature,0.5084967878431779,False,1
+115,Beach and history - low activity,HybridNeural,3,4,Taj Mahal,Historical,0.4667652197466282,True,1
+115,Beach and history - low activity,PreferenceMatch,1,0,Goa Beaches,Beach,1.01,True,1
+115,Beach and history - low activity,PreferenceMatch,2,4,Taj Mahal,Historical,1.0080645161290323,True,1
+115,Beach and history - low activity,PreferenceMatch,3,1,Jaipur City,City,0.009032258064516128,False,1
+794,Nature and adventure - low activity,Popularity,1,0,Goa Beaches,Beach,31.0,False,1
+794,Nature and adventure - low activity,Popularity,2,4,Taj Mahal,Historical,25.0,False,1
+794,Nature and adventure - low activity,Popularity,3,2,Kerala Backwaters,Nature,20.0,True,1
+794,Nature and adventure - low activity,MatrixFactorization,1,4,Taj Mahal,Historical,3.4871840725328394,False,1
+794,Nature and adventure - low activity,MatrixFactorization,2,0,Goa Beaches,Beach,2.960767406934325,False,1
+794,Nature and adventure - low activity,MatrixFactorization,3,2,Kerala Backwaters,Nature,2.2844978469754755,True,1
+794,Nature and adventure - low activity,HybridNeural,1,0,Goa Beaches,Beach,0.5400018766157105,False,1
+794,Nature and adventure - low activity,HybridNeural,2,4,Taj Mahal,Historical,0.5071939221992029,False,1
+794,Nature and adventure - low activity,HybridNeural,3,3,Leh Ladakh,Adventure,0.4700907960972721,True,1
+794,Nature and adventure - low activity,PreferenceMatch,1,2,Kerala Backwaters,Nature,1.0064516129032257,True,1
+794,Nature and adventure - low activity,PreferenceMatch,2,3,Leh Ladakh,Adventure,1.0054838709677418,True,1
+794,Nature and adventure - low activity,PreferenceMatch,3,0,Goa Beaches,Beach,0.01,False,1
+474,City and history - high activity,Popularity,1,1,Jaipur City,City,28.0,True,3
+474,City and history - high activity,Popularity,2,4,Taj Mahal,Historical,25.0,True,3
+474,City and history - high activity,MatrixFactorization,1,1,Jaipur City,City,3.9628481683557606,True,3
+474,City and history - high activity,MatrixFactorization,2,4,Taj Mahal,Historical,3.47101056291362,True,3
+474,City and history - high activity,HybridNeural,1,4,Taj Mahal,Historical,0.4736017791722921,True,3
+474,City and history - high activity,HybridNeural,2,1,Jaipur City,City,0.4706948401787468,True,3
+474,City and history - high activity,PreferenceMatch,1,1,Jaipur City,City,1.0090322580645161,True,3
+474,City and history - high activity,PreferenceMatch,2,4,Taj Mahal,Historical,1.0080645161290323,True,3
+433,Family with children,Popularity,1,1,Jaipur City,City,28.0,False,2
+433,Family with children,Popularity,2,2,Kerala Backwaters,Nature,20.0,False,2
+433,Family with children,Popularity,3,3,Leh Ladakh,Adventure,17.0,False,2
+433,Family with children,MatrixFactorization,1,2,Kerala Backwaters,Nature,1.8242447496683365,False,2
+433,Family with children,MatrixFactorization,2,1,Jaipur City,City,1.5645254828676394,False,2
+433,Family with children,MatrixFactorization,3,3,Leh Ladakh,Adventure,1.453362251078838,False,2
+433,Family with children,HybridNeural,1,1,Jaipur City,City,0.4782769836067793,False,2
+433,Family with children,HybridNeural,2,2,Kerala Backwaters,Nature,0.46035120092963566,False,2
+433,Family with children,HybridNeural,3,3,Leh Ladakh,Adventure,0.4559241262596773,False,2
+433,Family with children,PreferenceMatch,1,1,Jaipur City,City,0.009032258064516128,False,2
+433,Family with children,PreferenceMatch,2,2,Kerala Backwaters,Nature,0.0064516129032258064,False,2
+433,Family with children,PreferenceMatch,3,3,Leh Ladakh,Adventure,0.005483870967741935,False,2
+483,New user,Popularity,1,0,Goa Beaches,Beach,31.0,False,0
+483,New user,Popularity,2,1,Jaipur City,City,28.0,True,0
+483,New user,Popularity,3,4,Taj Mahal,Historical,25.0,True,0
+483,New user,MatrixFactorization,1,0,Goa Beaches,Beach,31.0,False,0
+483,New user,MatrixFactorization,2,1,Jaipur City,City,28.0,True,0
+483,New user,MatrixFactorization,3,4,Taj Mahal,Historical,25.0,True,0
+483,New user,HybridNeural,1,0,Goa Beaches,Beach,0.5873081867696015,False,0
+483,New user,HybridNeural,2,2,Kerala Backwaters,Nature,0.4898300663780955,False,0
+483,New user,HybridNeural,3,3,Leh Ladakh,Adventure,0.46447246917792234,False,0
+483,New user,PreferenceMatch,1,1,Jaipur City,City,1.0090322580645161,True,0
+483,New user,PreferenceMatch,2,4,Taj Mahal,Historical,1.0080645161290323,True,0
+483,New user,PreferenceMatch,3,0,Goa Beaches,Beach,0.01,False,0

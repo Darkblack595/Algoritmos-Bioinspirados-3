@@ -90,5 +90,40 @@
             {"user_mask_probability": 0.6},
             {"class_weighting": false}
         ]
+    },
+    "business_analysis": {
+        "preference_epsilon": 0.01,
+        "campaign_month": 11,
+        "example_seed": 42,
+        "route_capacity": {
+            "monthly_users": 1000,
+            "warm_fraction": 0.6,
+            "average_party_size": 2,
+            "capacity_by_item": {
+                "0": 50,
+                "1": 50,
+                "2": 50,
+                "3": 50,
+                "4": 50
+            },
+            "conversion_rates": [0.05, 0.10, 0.15]
+        },
+        "campaign_scenarios": [
+            {
+                "name": "Conservative",
+                "contact_rate": 0.5,
+                "conversion_rate": 0.02
+            },
+            {
+                "name": "Intermediate",
+                "contact_rate": 0.7,
+                "conversion_rate": 0.05
+            },
+            {
+                "name": "Optimistic",
+                "contact_rate": 0.9,
+                "conversion_rate": 0.10
+            }
+        ]
     }
 }
