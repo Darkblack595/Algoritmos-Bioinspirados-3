@@ -32,9 +32,9 @@ from src.utils import load_config, setup_seed_and_device
 def choose_family(cfg: dict) -> tuple[str, str]:
     """Familia con mayor F1 macro de validación (media entre semillas, o la búsqueda)."""
     res = Path(cfg["results_dir"])
-    final = res / "final_metricas_semillas.csv"
-    if final.exists():
-        d = pd.read_csv(final)
+    finals = sorted(res.glob("final_metricas_semillas_*.csv"))
+    if finals:
+        d = pd.concat([pd.read_csv(f) for f in finals])
         val = d[d["split"] == "val"].groupby("family")["f1_macro"].mean()
         if len(val) == 2:
             return val.idxmax(), "F1 macro medio de validación entre semillas"

@@ -11,7 +11,7 @@ con parada temprana sobre validación, y se evalúa una sola vez en prueba. Cada
 guarda al terminar; si la corrida se interrumpe, al relanzarla continúa con las que faltan.
 La regresión logística es determinista: se reporta su única corrida (results/baseline_metricas.csv).
 
-Salidas en results/: final_metricas_semillas.csv, final_metricas_por_clase_semillas.csv,
+Salidas en results/: final_metricas_semillas_<familia>.csv, final_metricas_por_clase_semillas_<familia>.csv,
 final_resumen.csv, final_predicciones_test_<familia>.csv (semilla representativa: la primera)
 y figures/final_f1_semillas.png. Modelos: models/<familia>_final_seed<semilla>.pt (solo la
 semilla representativa).
@@ -91,10 +91,11 @@ def main() -> None:
     for d in (results, figures, models):
         d.mkdir(parents=True, exist_ok=True)
     classes = ["other_activities", "safe_driving", "talking_phone", "texting_phone", "turning"]
-    f_seeds, f_class = results / "final_metricas_semillas.csv", results / "final_metricas_por_clase_semillas.csv"
-    done = pd.read_csv(f_seeds) if f_seeds.exists() else pd.DataFrame(columns=["family", "seed"])
-
     for fam in args.families:
+        # Un archivo por red: las dos redes pueden evaluarse en procesos paralelos sin pisarse
+        f_seeds = results / f"final_metricas_semillas_{fam}.csv"
+        f_class = results / f"final_metricas_por_clase_semillas_{fam}.csv"
+        done = pd.read_csv(f_seeds) if f_seeds.exists() else pd.DataFrame(columns=["family", "seed"])
         params = cfg[fam]["selected"]
         if params is None:
             raise SystemExit(f"Falta {fam}.selected en config.json: corre primero la búsqueda.")
@@ -132,6 +133,9 @@ def main() -> None:
             del model, loaders
             torch.cuda.empty_cache()
 
+    # Resumen con todas las redes evaluadas hasta ahora (también las de otros procesos)
+    done = pd.concat([pd.read_csv(f) for f in sorted(results.glob("final_metricas_semillas_*.csv"))],
+                     ignore_index=True)
     baseline = pd.read_csv(Path(cfg["results_dir"]) / "baseline_metricas.csv")
     summary = summarize(done, baseline)
     summary.to_csv(results / "final_resumen.csv", index=False)
