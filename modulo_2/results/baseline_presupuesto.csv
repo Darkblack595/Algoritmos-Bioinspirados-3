@@ -1,0 +1,2 @@
+family,configurations,C_grid,best_C,trainable_parameters,frozen_backbone_parameters,embedding_seconds,search_seconds,total_seconds,device,embeddings_from_cache
+resnet18_frozen_logreg,6,0.0001 0.001 0.01 0.1 1 10,0.01,2565,11176512,0.0,1.8,2.7,cuda,True

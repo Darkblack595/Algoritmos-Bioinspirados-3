@@ -14,3 +14,5 @@ MEMORIA_MODULO_1.md
 # Bitácora de alucinaciones y notas matemáticas (no versionar)
 ALUCINACIONES_IA.md
 EXPLICACION_MATEMATICA.md
+# Salidas de las corridas de demostración (se regeneran con --demo)
+modulo_2/results/demo/

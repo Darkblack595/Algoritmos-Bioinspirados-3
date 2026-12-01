@@ -89,6 +89,27 @@ partición no cambian: `src/dataset.py` usa la caché si existe y, si no, la ima
 - Solo train se baraja; el generador sembrado hace reproducible el orden de los lotes.
 - `per_class=n` reduce cada partición a n imágenes por clase (modo demostración).
 
+## Modelo de referencia: ResNet18 congelada + regresión logística
+
+    python modulo_2/run_baseline.py            # experimento completo
+    python modulo_2/run_baseline.py --demo     # demostración: 50 imágenes por clase, < 2 min
+    python modulo_2/run_baseline.py --C 0.01 1 # otra malla de regularización
+
+1. ResNet18 con pesos de ImageNet (`IMAGENET1K_V1`), sin su capa final y congelada,
+   convierte cada imagen (transformación de evaluación, sin aumento) en un vector de 512
+   dimensiones. Los pesos se guardan en `models/resnet18_imagenet1k_v1.pth` para no
+   depender de internet; los embeddings, en `data/processed/modulo_2/embeddings_resnet18.npz`.
+2. Una regresión logística multinomial con estandarización ajustada en train se entrena
+   con cada C de `baseline.C_grid` y se selecciona el C con mejor F1 macro en validación.
+3. El modelo final se evalúa en validación y en prueba.
+
+Salidas en `results/`: `baseline_busqueda.csv` (una fila por C), `baseline_metricas.csv`,
+`baseline_metricas_por_clase.csv`, `baseline_confusion_{val,test}.csv`,
+`baseline_predicciones_{val,test}.csv` (probabilidades por imagen, base de la política de
+alertas) y `baseline_presupuesto.csv` (configuraciones probadas, tiempo y parámetros
+entrenables: 512 × 5 + 5 = 2565). Modelo: `models/baseline_logreg.joblib`. La regresión
+logística con lbfgs es determinista, así que no se repite con 30 semillas.
+
 ## Pruebas
 
     python -m unittest discover -s modulo_2/tests -v

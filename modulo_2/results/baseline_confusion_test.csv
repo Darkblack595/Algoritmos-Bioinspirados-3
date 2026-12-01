@@ -1,0 +1,6 @@
+real,other_activities,safe_driving,talking_phone,texting_phone,turning
+other_activities,123,12,27,2,21
+safe_driving,37,159,48,31,6
+talking_phone,59,15,155,18,20
+texting_phone,91,14,10,165,5
+turning,24,11,12,2,159

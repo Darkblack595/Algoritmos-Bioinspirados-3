@@ -20,6 +20,12 @@
     "hflip": false
   },
   "demo_per_class": 50,
+  "pretrained_weights": "modulo_2/models/resnet18_imagenet1k_v1.pth",
+  "baseline": {
+    "C_grid": [0.0001, 0.001, 0.01, 0.1, 1, 10],
+    "max_iter": 3000,
+    "embeddings_file": "data/processed/modulo_2/embeddings_resnet18.npz"
+  },
   "batch_size": 32,
   "num_workers": 2,
   "split": {"train": 0.7, "val": 0.15, "test": 0.15},
