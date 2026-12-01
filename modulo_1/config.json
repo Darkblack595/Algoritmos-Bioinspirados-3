@@ -1,0 +1,93 @@
+{
+  "seed": 2026,
+  "dataset": {
+    "id": "eh75-8ah6",
+    "name": "Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera",
+    "url": "https://www.datos.gov.co/resource/eh75-8ah6.json",
+    "page": "https://www.datos.gov.co/d/eh75-8ah6",
+    "attribution": "Superintendencia de Transporte - SUPERTRANSPORTE",
+    "license": "CC BY-SA 4.0"
+  },
+  "raw_data_dir": "data/raw/modulo_1",
+  "processed_data_dir": "data/processed/modulo_1",
+  "results_dir": "modulo_1/results",
+  "figures_dir": "modulo_1/figures",
+  "models_dir": "modulo_1/models",
+  "target": "pasajeros",
+  "horizon": 30,
+  "quantiles": [0.5, 0.9],
+  "route_selection": {
+    "reference_start": "2025-01-01",
+    "reference_end": "2025-02-01",
+    "candidate_limit": 30,
+    "max_routes": 12,
+    "include_reverse": true,
+    "exclude_route_ids": [
+      "11001->25740",
+      "25740->11001"
+    ]
+  },
+  "download": {
+    "start_date": "2022-01-01",
+    "end_date": "2026-01-01",
+    "request_timeout": 120,
+    "max_retries": 5,
+    "backoff_seconds": 2.0,
+    "sleep_seconds": 1.0
+  },
+  "excluded_periods": [
+    ["2024-01-01", "2024-12-31"],
+    ["2025-12-01", "2025-12-31"]
+  ],
+  "split": {
+    "train_start": "2022-01-01",
+    "train_end": "2023-12-31",
+    "validation_start": "2025-01-01",
+    "validation_end": "2025-03-31",
+    "test_start": "2025-04-01",
+    "test_end": "2025-11-30"
+  },
+  "evaluation": {
+    "step_days": 30,
+    "ridge_alpha": 1.0,
+    "medium_routes": 12,
+    "models": [
+      "naive_semanal",
+      "naive_anual",
+      "ridge",
+      "ar",
+      "mlp",
+      "lstm"
+    ]
+  },
+  "neural": {
+    "window": 28,
+    "hidden": 64,
+    "epochs": 15,
+    "batch_size": 256,
+    "learning_rate": 0.002,
+    "weight_decay": 0.0001,
+    "patience": 4,
+    "quantile_weight": 0.5
+  },
+  "seeds": {
+    "demo": 1,
+    "medium": 3,
+    "full": 30
+  },
+  "demo": {
+    "routes": 3,
+    "window_limit": 4,
+    "models": ["naive_semanal", "naive_anual", "ridge", "mlp"]
+  },
+  "sizing": {
+    "vehicle_capacity": 40,
+    "target_load_factor": 0.85,
+    "trips_per_vehicle_per_day": 4,
+    "reserve_fleet_fraction": 0.10,
+    "drivers_per_vehicle": 1.15,
+    "operating_days_per_week": 7,
+    "driver_days_off_per_week": 1,
+    "sensitivity_trips": [2, 4, 6]
+  }
+}

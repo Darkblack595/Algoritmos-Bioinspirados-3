@@ -1,0 +1,15 @@
+metrica,valor
+registros,13350
+rutas,12
+fecha_min,2022-01-01 00:00:00
+fecha_max,2025-12-31 00:00:00
+fechas_nulas,0
+fechas_posteriores_2030,0
+pasajeros_nulos,0
+despachos_nulos,0
+pasajeros_negativos,0
+despachos_negativos,0
+pasajeros_cero,87
+despachos_cero,0
+duplicados_clave,0
+pasajeros_por_despacho_max,44.0
