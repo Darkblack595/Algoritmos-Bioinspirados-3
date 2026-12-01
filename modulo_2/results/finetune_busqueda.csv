@@ -1,0 +1,7 @@
+trial,description,lr,backbone_lr_factor,freeze_epochs,dropout,weight_decay,augment,batch_size,trainable_parameters,epochs_run,best_epoch,early_stopped,val_loss,val_accuracy,val_f1_macro,seconds,selected
+finetune_t01,"backbone ×0.1, congelado 3 ép., drop 0.2, lr 0.0003, wd 0.0001, aum, lote 32",0.0003,0.1,3,0.2,0.0001,True,32,11179077,18,13,True,0.2910391511605646,0.9078947368421053,0.9060733559615443,269.14579760000925,False
+finetune_t02,"backbone ×0.1, congelado 3 ép., drop 0.5, lr 0.0003, wd 0.0001, sin aum, lote 32",0.0003,0.1,3,0.5,0.0001,False,32,11179077,13,8,True,0.33690363426405684,0.8872180451127819,0.8855714932708899,192.74410479998915,False
+finetune_t03,"backbone ×0.1, congelado 0 ép., drop 0.2, lr 0.0001, wd 0.0001, aum, lote 32",0.0001,0.1,0,0.2,0.0001,True,32,11179077,20,15,True,0.3026158469063895,0.8956766917293233,0.891829818363275,292.20091459999094,False
+finetune_t04,"backbone ×0.1, congelado 3 ép., drop 0.2, lr 0.0001, wd 0.01, aum, lote 32",0.0001,0.1,3,0.2,0.01,True,32,11179077,26,21,True,0.29892575991501036,0.900375939849624,0.896215712747534,345.04988020000746,False
+finetune_t05,"backbone ×1.0, congelado 3 ép., drop 0.2, lr 0.0001, wd 0.0001, sin aum, lote 32",0.0001,1.0,3,0.2,0.0001,False,32,11179077,12,7,True,0.30637079561339287,0.9097744360902256,0.9075097545558537,170.2451548000099,True
+finetune_t06,"backbone ×1.0, congelado 0 ép., drop 0.5, lr 0.0003, wd 0.01, aum, lote 32",0.0003,1.0,0,0.5,0.01,True,32,11179077,14,9,True,0.25113527997943075,0.9050751879699248,0.9017441200463724,250.113731200021,False

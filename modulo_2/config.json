@@ -54,7 +54,8 @@
       "augment": [true, false],
       "batch_size": [32]
     },
-    "selected": null
+    "selected": {"lr": 0.0001, "backbone_lr_factor": 1.0, "freeze_epochs": 3, "dropout": 0.2,
+                 "weight_decay": 0.0001, "augment": false, "batch_size": 32}
   },
   "amp": true,
   "batch_size": 32,

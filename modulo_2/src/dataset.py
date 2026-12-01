@@ -138,6 +138,7 @@ class ImageCSVDataset(Dataset):
 
     def __init__(self, df: pd.DataFrame, transform):
         self.files = df["file"].tolist()
+        self.paths = df["path"].tolist()  # ruta original: identifica la imagen en los resultados
         self.labels = df["label"].astype(int).tolist()
         self.transform = transform
 

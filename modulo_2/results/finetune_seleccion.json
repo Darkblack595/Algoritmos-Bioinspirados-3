@@ -1,0 +1,22 @@
+{
+  "selected_trial": "finetune_t05",
+  "params": {
+    "lr": 0.0001,
+    "backbone_lr_factor": 1.0,
+    "freeze_epochs": 3,
+    "dropout": 0.2,
+    "weight_decay": 0.0001,
+    "augment": false,
+    "batch_size": 32
+  },
+  "val_f1_macro": 0.9075097545558537,
+  "best_epoch": 7,
+  "search_seed": 100,
+  "sampler_seed": 1983,
+  "configurations": 6,
+  "epochs_max": 30,
+  "patience": 5,
+  "total_seconds": 1543.7,
+  "device": "cuda",
+  "trainable_parameters": 11179077
+}
