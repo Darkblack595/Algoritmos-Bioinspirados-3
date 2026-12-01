@@ -1,0 +1,27 @@
+{
+  "seed": 1983,
+  "split": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "split_folds": 20,
+  "hash": "pHash",
+  "hash_size": 8,
+  "grouping": "complete linkage + single linkage",
+  "t_complete": 10,
+  "t_single": 2,
+  "classes": [
+    "other_activities",
+    "safe_driving",
+    "talking_phone",
+    "texting_phone",
+    "turning"
+  ],
+  "n_images": 7276,
+  "sha256": {
+    "train.csv": "b416432738ba11641a84ceb28f8830efcc81d4a8ffe3f1548139f0072fea2503",
+    "val.csv": "d86c1362b7418ae5c822ee7dfa4fd3cfacb96fe552b0433cc91c49b4bfefe0c5",
+    "test.csv": "99ecf5779e3e5dda4aa93f85cdd0634ec3ecbe0fe7a4fa3e50434c5a6f5f7235"
+  }
+}

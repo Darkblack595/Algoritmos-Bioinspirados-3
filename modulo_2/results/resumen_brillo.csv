@@ -1,0 +1,6 @@
+class,mean,std,min,max
+other_activities,98.82,16.25,69.55,181.36
+safe_driving,93.54,12.96,69.91,158.28
+talking_phone,93.06,11.71,63.02,154.51
+texting_phone,91.72,11.49,61.48,151.33
+turning,95.05,13.58,63.26,159.44
