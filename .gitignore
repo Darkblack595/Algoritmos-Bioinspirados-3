@@ -7,4 +7,10 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
+# Enunciado del trabajo (documento del curso, no se versiona)
 enunciado.pdf
+# Memoria local de trabajo (no versionar)
+MEMORIA_MODULO_1.md
+# Bitácora de alucinaciones y notas matemáticas (no versionar)
+ALUCINACIONES_IA.md
+EXPLICACION_MATEMATICA.md
