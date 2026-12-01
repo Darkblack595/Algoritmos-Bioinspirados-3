@@ -174,11 +174,14 @@ def get_dataloaders(cfg: dict, seed: int, augment: dict | None = None,
     `per_class` reduce cada partición a n imágenes por clase (modo --demo).
     """
     bs = batch_size or cfg["batch_size"]
-    workers = cfg.get("num_workers", 0)
     loaders = {}
     for split in splits:
         df = subsample_per_class(load_split(split, cfg), per_class, seed)
         is_train = split == "train"
+        # Solo entrenamiento usa procesos auxiliares: validación y prueba son pequeñas, no se
+        # barajan ni se aumentan, y cada proceso auxiliar reserva varios GB de memoria al
+        # cargar PyTorch y CUDA. El resultado es idéntico con o sin procesos auxiliares.
+        workers = cfg.get("num_workers", 0) if is_train else 0
         ds = ImageCSVDataset(df, train_transform(cfg, augment) if is_train else eval_transform(cfg))
         g = torch.Generator()
         g.manual_seed(seed)

@@ -5,8 +5,8 @@ Uso (desde la raíz del repositorio):
     python modulo_2/run_analysis.py --family cnn          # otra red
     python modulo_2/run_analysis.py --cost-ratio 10 --prevalence 0.05   # otros supuestos de negocio
 
-El mejor modelo se elige con validación (media entre semillas si ya existe la evaluación
-final; si no, la búsqueda). Usa el modelo guardado de la semilla representativa, sin
+El mejor modelo y el umbral de alerta se eligen con validación (para el modelo, la media
+entre semillas si ya existe la evaluación final; si no, la búsqueda); prueba solo se reporta. Usa el modelo guardado de la semilla representativa, sin
 reentrenar. Salidas con prefijo «analisis_» en results/ y figures/.
 """
 import argparse
@@ -92,8 +92,9 @@ def main() -> None:
     print(f"Modelo: {TITLES[family]} ({why})")
 
     # 1. Predicciones en prueba
-    loader = get_dataloaders(cfg, cfg["seed"], splits=("test",))["test"]
-    proba, y, _ = predict(model, loader, device, cfg["amp"])
+    loaders = get_dataloaders(cfg, cfg["seed"], splits=("val", "test"))
+    proba_val, y_val, _ = predict(model, loaders["val"], device, cfg["amp"])  # para elegir el umbral
+    proba, y, _ = predict(model, loaders["test"], device, cfg["amp"])
     test = load_split("test", cfg)
     pred = predictions_frame(test, proba, CLASSES)
     pred["group"] = test["group"].to_numpy()
@@ -121,21 +122,35 @@ def main() -> None:
                      f"{TITLES[family]}: {title.lower()} en prueba (arriba: imagen; abajo: Grad-CAM de la clase predicha)",
                      str(figures / f"analisis_{name}.png"))
 
-    # 3. Política de alertas
+    # 3. Política de alertas: el umbral se elige en validación y se reporta en prueba
+    thresholds = np.round(np.arange(0.01, 1.0, 0.01), 2)
+    table_val = sweep(alert_score(proba_val, cfg), alert_truth(y_val, CLASSES, acfg["alert_classes"]),
+                      thresholds, prevalence)
     truth = alert_truth(y, CLASSES, acfg["alert_classes"])
-    score = alert_score(proba, cfg)
-    table = sweep(score, truth, np.round(np.arange(0.01, 1.0, 0.01), 2), prevalence)
+    table = sweep(alert_score(proba, cfg), truth, thresholds, prevalence)
+    table_val.to_csv(results / "analisis_alertas_umbral_validacion.csv", index=False)
     table.to_csv(results / "analisis_alertas_umbral.csv", index=False)
-    best = pd.DataFrame([best_threshold(table, r) for r in acfg["cost_ratios"]])
+
+    def chosen_on_val(r: float) -> pd.Series:
+        """Umbral de menor costo en validación y su desempeño en prueba."""
+        best_val = best_threshold(table_val, r)
+        row = table[table["threshold"] == best_val["threshold"]].iloc[0].copy()
+        row["cost_ratio"] = r
+        row["expected_cost_per_1000_val"] = best_val["expected_cost_per_1000"]
+        row["expected_cost_per_1000"] = (r * row["missed_per_1000_assumed"]
+                                         + row["false_alarms_per_1000_assumed"])
+        return row
+
+    best = pd.DataFrame([chosen_on_val(r) for r in acfg["cost_ratios"]])
     best.to_csv(results / "analisis_alertas_costo.csv", index=False)
-    chosen = best_threshold(table, ratio)
-    plot_alerts(table[table["threshold"].round(2).isin(np.round(np.arange(0.05, 0.96, 0.05), 2))],
+    chosen = chosen_on_val(ratio)
+    plot_alerts(table[table["threshold"].isin(np.round(np.arange(0.05, 0.96, 0.05), 2))],
                 float(chosen["threshold"]), prevalence, str(figures / "analisis_alertas.png"))
     print(f"\nAlertas: {truth.mean():.1%} de la prueba son distracciones | prevalencia supuesta {prevalence:.0%}")
+    print("Umbral elegido en validación para cada razón de costos; métricas en prueba:")
     print(best[["cost_ratio", "threshold", "alert_recall", "alert_precision",
                 "false_alarms_per_1000_assumed", "missed_per_1000_assumed"]].round(3).to_string(index=False))
     print(f"Umbral elegido (razón de costos {ratio:g}): {chosen['threshold']:.2f}")
-
 
 if __name__ == "__main__":
     main()

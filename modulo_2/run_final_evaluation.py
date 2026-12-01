@@ -75,9 +75,12 @@ def main() -> None:
     parser.add_argument("--families", nargs="+", default=["cnn", "finetune"], choices=["cnn", "finetune"])
     parser.add_argument("--seeds", type=int, help="número de semillas (por defecto training_seeds.count)")
     parser.add_argument("--demo", action="store_true", help="2 semillas, 3 épocas, 50 imágenes por clase")
+    parser.add_argument("--workers", type=int, help="procesos de carga de entrenamiento (sobrescribe num_workers)")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.workers is not None:
+        cfg["num_workers"] = args.workers
     seeds_cfg = cfg["training_seeds"]
     n_seeds = args.seeds or (2 if args.demo else seeds_cfg["count"])
     seeds = list(range(seeds_cfg["start"], seeds_cfg["start"] + n_seeds))
