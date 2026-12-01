@@ -32,3 +32,15 @@ Los parámetros están en `modulo_2/config.json`. Semilla base: 1983.
 ## Estado del desarrollo
 
 Análisis exploratorio en curso. Se irán agregando las instrucciones de cada paso.
+
+## Preprocesamiento y partición sin fuga
+
+    python modulo_2/run_preprocessing.py
+
+Calcula un hash perceptual (pHash) de cada imagen válida, agrupa los casi-duplicados
+(distancia de Hamming <= `hash_threshold`) y particiona por grupos para que ningún
+grupo quede repartido entre train, val y test. Compara contra un split aleatorio
+estratificado y reporta, para varios umbrales, cuántas imágenes de val/test tienen un
+casi-duplicado en train (`results/reporte_fuga.csv`). Genera `train.csv`, `val.csv`,
+`test.csv` y `metadata.json` (con hashes SHA-256) en `data/processed/modulo_2/`.
+Las 10 imágenes ilegibles se listan en `results/imagenes_ilegibles.csv` y se excluyen.

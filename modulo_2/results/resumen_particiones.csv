@@ -1,0 +1,7 @@
+class,train,val,test
+other_activities,654,122,408
+safe_driving,493,101,1085
+talking_phone,389,89,1035
+texting_phone,425,88,1048
+turning,581,120,638
+TOTAL,2542,520,4214
