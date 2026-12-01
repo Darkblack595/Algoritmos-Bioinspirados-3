@@ -77,7 +77,9 @@ def main() -> None:
     df["split"] = split_group
     cols = ["path", "class", "label", "group"]
     for s in ("train", "val", "test"):
-        df[df["split"] == s][cols].to_csv(processed / f"{s}.csv", index=False)
+        # Fin de línea LF fijo: en Windows pandas escribiría CRLF y el SHA-256 de
+        # metadata.json dependería del sistema operativo (ver .gitattributes).
+        df[df["split"] == s][cols].to_csv(processed / f"{s}.csv", index=False, lineterminator="\n")
     summary = pd.crosstab(df["class"], df["split"])[["train", "val", "test"]]
     summary.loc["TOTAL"] = summary.sum()
     summary.to_csv(results / "resumen_particiones.csv")
@@ -93,7 +95,8 @@ def main() -> None:
         "classes": classes, "n_images": len(df),
         "sha256": {f"{s}.csv": sha256(processed / f"{s}.csv") for s in ("train", "val", "test")},
     }
-    (processed / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (processed / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8",
+                                             newline="\n")
 
 
 if __name__ == "__main__":

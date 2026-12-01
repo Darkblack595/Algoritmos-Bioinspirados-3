@@ -1,0 +1,4 @@
+# Datos procesados del módulo 2: fin de línea LF en todos los sistemas operativos, para
+# que los SHA-256 de metadata.json sean los mismos en Windows, Linux y macOS.
+data/processed/modulo_2/**/*.csv text eol=lf
+data/processed/modulo_2/*.json text eol=lf
