@@ -14,8 +14,7 @@ Desde la raíz del repositorio (Python 3.11; ver el README principal para GPU):
 
 Multi-Class Driver Behavior Image Dataset (Afridi et al., 2024),
 Mendeley Data, DOI 10.17632/mzb4b6dff3.1, descrito en Data in Brief
-(DOI 10.1016/j.dib.2025.111529). En [DATASET.md](DATASET.md) están las referencias APA,
-lo que afirma el artículo, lo que muestran los archivos y sus inconsistencias.
+(DOI 10.1016/j.dib.2025.111529).
 
 Descomprimir en:
 
@@ -63,8 +62,7 @@ mismo conductor puede aparecer en varias particiones.
     python modulo_2/run_origin_audit.py
 
 Clasifica cada imagen por patrón de nombre, resolución y metadatos EXIF (cámara y fecha).
-Solo 436 imágenes traen EXIF de los celulares que declara el artículo; las 6629 de 640×480
-no traen EXIF y tienen otro origen (ver DATASET.md). Salidas: `results/origen_imagenes.csv`,
+Salidas: `results/origen_imagenes.csv`,
 `origen_resumen.csv` y `origen_por_particion.csv`.
 
 ## Caché de imágenes reducidas
