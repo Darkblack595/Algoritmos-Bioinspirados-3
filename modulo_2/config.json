@@ -26,8 +26,39 @@
     "max_iter": 3000,
     "embeddings_file": "data/processed/modulo_2/embeddings_resnet18.npz"
   },
+  "cnn": {
+    "n_trials": 8,
+    "search_seed": 100,
+    "sampler_seed": 1983,
+    "space": {
+      "channels": [[32, 64, 128, 256], [32, 64, 128, 256, 512]],
+      "dropout": [0.2, 0.5],
+      "lr": [0.003, 0.001, 0.0003],
+      "weight_decay": [0.0001, 0.001, 0.01],
+      "augment": [true, false],
+      "batch_size": [32, 64]
+    },
+    "selected": {"channels": [32, 64, 128, 256, 512], "dropout": 0.2, "lr": 0.003,
+                 "weight_decay": 0.001, "augment": true, "batch_size": 32}
+  },
+  "finetune": {
+    "n_trials": 6,
+    "search_seed": 100,
+    "sampler_seed": 1983,
+    "space": {
+      "lr": [0.001, 0.0003, 0.0001],
+      "backbone_lr_factor": [0.1, 1.0],
+      "freeze_epochs": [0, 3],
+      "dropout": [0.2, 0.5],
+      "weight_decay": [0.0001, 0.01],
+      "augment": [true, false],
+      "batch_size": [32]
+    },
+    "selected": null
+  },
+  "amp": true,
   "batch_size": 32,
-  "num_workers": 2,
+  "num_workers": 4,
   "split": {"train": 0.7, "val": 0.15, "test": 0.15},
   "split_folds": 20,
   "hash_size": 8,
@@ -36,8 +67,6 @@
   "verify_thresholds": [0, 2, 4, 6, 8, 10, 12],
   "epochs": 30,
   "patience": 5,
-  "lr": 0.001,
-  "weight_decay": 0.0001,
   "alert_threshold": 0.5,
   "training_seeds": {"start": 100, "count": 30}
 }

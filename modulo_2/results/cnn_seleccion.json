@@ -1,0 +1,27 @@
+{
+  "selected_trial": "cnn_t03",
+  "params": {
+    "channels": [
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "dropout": 0.2,
+    "lr": 0.003,
+    "weight_decay": 0.001,
+    "augment": true,
+    "batch_size": 32
+  },
+  "val_f1_macro": 0.8066978177927716,
+  "best_epoch": 15,
+  "search_seed": 100,
+  "sampler_seed": 1983,
+  "configurations": 8,
+  "epochs_max": 30,
+  "patience": 5,
+  "total_seconds": 1644.6,
+  "device": "cuda",
+  "trainable_parameters": 1572133
+}
