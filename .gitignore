@@ -7,3 +7,8 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
+# Memoria local de trabajo (no versionar)
+MEMORIA_MODULO_1.md
+# Bitácora de alucinaciones y notas matemáticas (no versionar)
+ALUCINACIONES_IA.md
+EXPLICACION_MATEMATICA.md
