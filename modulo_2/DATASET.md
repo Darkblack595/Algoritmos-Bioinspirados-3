@@ -52,7 +52,7 @@ el 28-02-2025, revisado el 18-03-2025, aceptado el 25-03-2025.
 | Aspecto | Observado | Fuente en el repositorio |
 |---|---|---|
 | Conteos | Coinciden con el artículo si se suman las 10 imágenes ilegibles (7276 legibles) | `results/resumen_clases.csv`, `imagenes_ilegibles.csv` |
-| Resolución | No hay 400×600 ni 224×224: 6629 son 640×480, 183 son 683×384 y el resto son fotos de celular de 9 a 13 MP | `results/resumen_resolucion.csv` |
+| Resolución | No hay 400×600 ni 224×224: 6629 son 640×480, 183 son 683×384 y el resto son fotos de celular de 7 a 13 megapíxeles | `results/resumen_resolucion.csv` |
 | Formato | 7076 JPEG y 200 PNG | `results/origen_imagenes.csv` |
 | Preprocesamiento | No se observa redimensionado a 224×224 en los archivos publicados | idem |
 | Aumento guardado | 26,6 % de las imágenes tiene un vecino a distancia pHash 0 y 65,2 % a distancia ≤ 2: consistente con copias aumentadas o tomas casi idénticas guardadas como archivos (§3.4), no con aumento solo en línea (§3.3) | `results/calibracion_umbral.csv` |
