@@ -19,14 +19,15 @@ La descarga se hace por la API de Socrata y se cachea en `data/raw/modulo_1/`
 
 ## Instalación
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, con el entorno común de todos los módulos (ver el
+README principal):
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r modulo_1\requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Para instalar PyTorch en CPU (opcional si ya se instaló desde PyPI):
+Para instalar PyTorch solo para CPU (opcional; en Windows el paquete de PyPI ya es CPU):
 
 ```powershell
 python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
