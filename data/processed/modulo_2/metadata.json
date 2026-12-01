@@ -8,7 +8,9 @@
   "split_folds": 20,
   "hash": "pHash",
   "hash_size": 8,
-  "hash_threshold": 5,
+  "grouping": "complete linkage + single linkage",
+  "t_complete": 10,
+  "t_single": 2,
   "classes": [
     "other_activities",
     "safe_driving",
@@ -18,8 +20,8 @@
   ],
   "n_images": 7276,
   "sha256": {
-    "train.csv": "dd512b8b4f7837272fe8a11fc6f8e11a9bbdbc8c61f648729e9f3db75786371f",
-    "val.csv": "2335d987712c43c530bdb2f90ccf06c42b58689788360ce068a1844523bb37de",
-    "test.csv": "7836906785474b2ad51b4d4f2fb64d44885e5ea1c45c6873ce4c167cf3a76e2f"
+    "train.csv": "b416432738ba11641a84ceb28f8830efcc81d4a8ffe3f1548139f0072fea2503",
+    "val.csv": "d86c1362b7418ae5c822ee7dfa4fd3cfacb96fe552b0433cc91c49b4bfefe0c5",
+    "test.csv": "99ecf5779e3e5dda4aa93f85cdd0634ec3ecbe0fe7a4fa3e50434c5a6f5f7235"
   }
 }

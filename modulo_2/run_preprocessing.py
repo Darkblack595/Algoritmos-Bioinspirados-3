@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.leakage import check_data_leakage, compute_phashes, group_duplicates, hamming_matrix
+from src.leakage import (check_data_leakage, complete_linkage, compute_phashes,
+                         hamming_matrix, hybrid_groups)
 from src.splitting import group_stratified_split, plot_partition_distribution, random_stratified_split
 from src.utils import load_config, setup_seed_and_device
 
@@ -38,7 +39,7 @@ def main() -> None:
     print(f"{len(df)} imágenes válidas, clases: {classes}")
 
     # 2. Hashes perceptuales (con caché)
-    cache = processed / "phash.npy"
+    cache = processed / f"phash_{cfg['hash_size']}.npy"
     if cache.exists() and not args.recompute and len(np.load(cache)) == len(df):
         bits = np.load(cache)
     else:
@@ -46,11 +47,11 @@ def main() -> None:
         np.save(cache, bits)
     dist = hamming_matrix(bits)
 
-    # 3. Grupos de casi-duplicados
-    thr = cfg["hash_threshold"]
-    df["group"] = group_duplicates(dist, thr)
+    # 3. Grupos de casi-duplicados (enlace completo + enlace simple de seguridad)
+    t_c, t_s = cfg["t_complete"], cfg["t_single"]
+    df["group"] = hybrid_groups(dist, complete_linkage(dist), t_c, t_s)
     sizes = df["group"].value_counts()
-    print(f"\nUmbral de agrupación: {thr}")
+    print(f"\nAgrupación híbrida: enlace completo t={t_c} + enlace simple t={t_s}")
     print(f"Grupos: {len(sizes)} | singletons: {(sizes == 1).sum()} | "
           f"imágenes en grupos con >1: {int(sizes[sizes > 1].sum())} | "
           f"grupo más grande: {sizes.max()} ({100 * sizes.max() / len(df):.1f}% del total)")
@@ -86,7 +87,9 @@ def main() -> None:
     # 7. Metadatos
     meta = {
         "seed": cfg["seed"], "split": ratios, "split_folds": cfg["split_folds"],
-        "hash": "pHash", "hash_size": cfg["hash_size"], "hash_threshold": thr,
+        "hash": "pHash", "hash_size": cfg["hash_size"],
+        "grouping": "complete linkage + single linkage",
+        "t_complete": t_c, "t_single": t_s,
         "classes": classes, "n_images": len(df),
         "sha256": {f"{s}.csv": sha256(processed / f"{s}.csv") for s in ("train", "val", "test")},
     }

@@ -10,7 +10,8 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
 from tqdm import tqdm
-
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.spatial.distance import squareform
 
 def compute_phashes(paths, hash_size: int = 8) -> np.ndarray:
     """Devuelve una matriz booleana (N, hash_size**2) con el pHash de cada imagen."""
@@ -81,3 +82,37 @@ def check_data_leakage(dist: np.ndarray, split: np.ndarray, thresholds, strategy
             "min_dist_test_train": int(min_test.min()),
         })
     return pd.DataFrame(rows)
+
+def complete_linkage(dist: np.ndarray) -> np.ndarray:
+    """Clustering jerárquico de enlace completo sobre la matriz de distancias."""
+    condensed = squareform(dist.astype(np.float32), checks=False)
+    return linkage(condensed, method="complete")
+
+
+def cut_groups(Z: np.ndarray, threshold: int) -> np.ndarray:
+    """Corta el dendrograma: todos los pares dentro de un grupo tienen distancia <= threshold."""
+    return fcluster(Z, t=threshold, criterion="distance") - 1
+
+def hybrid_groups(dist: np.ndarray, Z: np.ndarray, t_complete: int, t_single: int) -> np.ndarray:
+    """Grupos de enlace completo (t_complete), unidos si algún par está a <= t_single.
+
+    Garantiza: (1) todo par dentro de un grupo de enlace completo comparte partición;
+    (2) ningún par con distancia <= t_single queda en particiones distintas.
+    """
+    labels = cut_groups(Z, t_complete)
+    parent = np.arange(labels.max() + 1)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    rows, cols = np.where(np.triu(dist <= t_single, k=1))
+    for i, j in zip(rows, cols):
+        a, b = find(labels[i]), find(labels[j])
+        if a != b:
+            parent[b] = a
+    roots = np.array([find(l) for l in labels])
+    _, group_id = np.unique(roots, return_inverse=True)
+    return group_id
