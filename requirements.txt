@@ -1,0 +1,28 @@
+# Entorno común del Trabajo 3 (Python 3.11). Instalar desde la raíz del repositorio:
+#   python -m pip install -r requirements.txt
+#
+# PyTorch: en Linux el paquete de PyPI ya trae soporte CUDA. En Windows el de PyPI
+# es solo CPU; para usar una GPU NVIDIA instalar la misma versión desde el índice
+# de PyTorch (ver README.md, sección "Entorno").
+
+# Datos y cálculo
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+scikit-learn==1.9.1
+
+# Figuras
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Imágenes (módulo 2)
+Pillow==13.0.0
+imagehash==4.3.2
+
+# Redes neuronales (módulo 2)
+torch==2.15.0
+torchvision==0.29.2
+
+# Utilidades y notebooks
+tqdm==4.70.1
+jupyter==1.1.1
