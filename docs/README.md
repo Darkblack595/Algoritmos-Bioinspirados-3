@@ -1,0 +1,3 @@
+# Mantenimiento del blog
+
+Sitio Jekyll en docs/, inspirado en el diseño de la entrega anterior. Configurar Settings > Pages > Deploy from a branch > main > /docs después de integrar los cambios. Las rutas usan relative_url para que funcione en el fork y en el repositorio central. Las fórmulas usan MathJax por CDN; requieren conexión para renderizarse. No publicar datos crudos, perfiles, modelos, ni el DOCX sin revisión de privacidad. Las figuras son copias de resultados agregados; actualizar las copias cuando cambien los experimentos. Revisar licencias y permisos antes de publicar. Completar las secciones pendientes con el informe técnico y los responsables. No cambiar visibilidad del repositorio solo para activar Pages.
