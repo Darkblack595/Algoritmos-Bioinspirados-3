@@ -1,0 +1,6 @@
+class,n_images,percent,imbalance_ratio_vs_max
+other_activities,1184,16.27,1.42
+safe_driving,1679,23.08,1.0
+talking_phone,1513,20.79,1.11
+texting_phone,1561,21.45,1.08
+turning,1339,18.4,1.25
