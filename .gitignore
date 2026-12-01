@@ -16,3 +16,5 @@ ALUCINACIONES_IA.md
 EXPLICACION_MATEMATICA.md
 # Salidas de las corridas de demostración (se regeneran con --demo)
 modulo_2/results/demo/
+# Borrador local del informe técnico (se publica como entrada de blog)
+informe/
