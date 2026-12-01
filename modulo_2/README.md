@@ -108,6 +108,41 @@ alertas) y `baseline_presupuesto.csv` (configuraciones probadas, tiempo y parám
 entrenables: 512 × 5 + 5 = 2565). Modelo: `models/baseline_logreg.joblib`. La regresión
 logística con lbfgs es determinista, así que no se repite con 30 semillas.
 
+## CNN desde cero
+
+    python modulo_2/run_cnn.py                          # búsqueda aleatoria (cnn.n_trials configuraciones)
+    python modulo_2/run_cnn.py --demo                   # demostración: 2 configuraciones, 3 épocas (~20 s)
+    python modulo_2/run_cnn.py --lr 0.003 --dropout 0.5 # una sola configuración con esos cambios
+
+Bloques Conv 3×3 → BatchNorm → ReLU → MaxPool 2×2, promedio espacial global, dropout y
+una capa lineal con 5 salidas (`src/models.py`). Entrenamiento común en `src/training.py`:
+entropía cruzada, AdamW, precisión mixta en GPU y parada temprana sobre la pérdida de
+validación (paciencia `patience`, máximo `epochs`), restaurando los pesos de la mejor época.
+La búsqueda muestrea configuraciones del espacio `cnn.space` con la semilla
+`cnn.sampler_seed`, entrena cada una con la semilla `cnn.search_seed` y elige la de mayor
+F1 macro en validación. Otras opciones: `--trials`, `--epochs`, `--patience`, `--channels`,
+`--weight-decay`, `--augment true|false`, `--batch-size`.
+
+Salidas: `results/cnn_busqueda.csv`, `cnn_historial.csv` (pérdidas por época),
+`cnn_seleccion.json`, `figures/cnn_busqueda.png`, `figures/cnn_curvas_aprendizaje.png` y
+el modelo `models/cnn_seleccionada_seed100.pt`.
+
+## ResNet18 con ajuste fino
+
+    python modulo_2/run_finetune.py                    # búsqueda aleatoria (finetune.n_trials configuraciones)
+    python modulo_2/run_finetune.py --demo             # demostración: 2 configuraciones, 3 épocas
+    python modulo_2/run_finetune.py --lr 0.0003 --freeze-epochs 0   # una sola configuración
+
+ResNet18 con los pesos de ImageNet y una cabeza nueva (dropout + lineal de 512 a 5),
+entrenada completa con el mismo bucle que la CNN (`src/training.py`). Dos estrategias
+forman parte del espacio de búsqueda `finetune.space`: tasa de aprendizaje diferencial
+(el backbone usa `lr × backbone_lr_factor`) y backbone congelado durante las primeras
+`freeze_epochs` épocas. La búsqueda es la misma de la CNN (`src/search.py`).
+
+Salidas: `results/finetune_busqueda.csv`, `finetune_historial.csv`, `finetune_seleccion.json`,
+`figures/finetune_busqueda.png`, `figures/finetune_curvas_aprendizaje.png` y
+`models/finetune_seleccionada_seed100.pt`.
+
 ## Pruebas
 
     python -m unittest discover -s modulo_2/tests -v
