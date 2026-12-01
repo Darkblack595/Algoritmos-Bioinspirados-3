@@ -20,6 +20,10 @@ reporte conviene usar una sola forma (la del artículo) y mencionar la discrepan
   Image Dataset* [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.14908802 (la
   fuente que cita el artículo)
 
+- Abouelnaga, Y., Eraqi, H. M., & Moustafa, M. N. (2017). *Real-time distracted driver
+  posture classification*. arXiv. https://doi.org/10.48550/arXiv.1706.09498 (describe el
+  conjunto State Farm en su Sección 2.4)
+
 Artículo leído en su versión de acceso abierto (PMC12019831, licencia CC BY 4.0). Recibido
 el 28-02-2025, revisado el 18-03-2025, aceptado el 25-03-2025.
 
@@ -63,13 +67,18 @@ el 28-02-2025, revisado el 18-03-2025, aceptado el 25-03-2025.
 El 91 % del conjunto (6629 imágenes) no parece venir de la recolección descrita. Hay cuatro
 indicios: no tiene EXIF de celular, el patrón de nombre es otro, el encuadre es de cámara
 fija y los carros tienen el **volante a la izquierda**, cuando en Bangladesh se conduce por
-la izquierda con el volante a la derecha. El nombre `img_<n>.jpg`, la resolución de 640×480
-y el encuadre lateral son **consistentes** con el conjunto *State Farm Distracted Driver
-Detection* (Kaggle, 2016), que el propio artículo cita [7] como un conjunto «escenificado».
+la izquierda con el volante a la derecha.
 
-Esto es una hipótesis con evidencia fuerte, no una certeza. Para confirmarla hay que comparar
-los hashes perceptuales contra los archivos de State Farm, lo que exige descargarlos de Kaggle
-con una cuenta y aceptar las reglas de la competencia. Si se confirma:
+Una hipótesis **por verificar** es que provengan del conjunto *State Farm Distracted Driver
+Detection* (Kaggle, 2016), que el propio artículo cita [7] como un conjunto «escenificado».
+Según Abouelnaga et al. (2017), ese conjunto tiene diez posturas: conducción segura,
+escribir con la mano derecha, hablar por teléfono con la mano derecha, escribir con la mano
+izquierda, hablar por teléfono con la mano izquierda, operar el radio, beber, alcanzar algo
+atrás, peinarse o maquillarse y hablar con un pasajero. Su uso está limitado a los fines de
+la competencia. No pudimos verificar en la fuente primaria (la página de Kaggle) ni la
+resolución ni el patrón de nombres de esos archivos. Para confirmar o descartar la hipótesis
+hay que comparar los hashes perceptuales contra los archivos de la competencia, lo que exige
+una cuenta de Kaggle y aceptar sus reglas. Si se confirma:
 
 - **Fuga por identidad.** Pocos conductores aportarían la mayoría de las imágenes y
   aparecerían en train y en test. El desempeño en prueba sería optimista frente a

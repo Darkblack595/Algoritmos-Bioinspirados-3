@@ -19,7 +19,8 @@ import pandas as pd
 
 from src.baseline import (build_feature_extractor, compute_or_load_embeddings, count_parameters,
                           logreg_trainable_parameters, make_logreg, search_C)
-from src.evaluation import classification_metrics, confusion, per_class_metrics, predictions_frame
+from src.evaluation import (classification_metrics, confusion, metrics_by_group, per_class_metrics,
+                            predictions_frame)
 from src.utils import load_config, setup_seed_and_device
 
 
@@ -45,11 +46,13 @@ def main() -> None:
     classes = json.loads((Path(cfg["processed_data_dir"]) / "metadata.json")
                          .read_text(encoding="utf-8"))["classes"]
 
-    t_total = time.perf_counter()
     # 1. Características de la red congelada
-    data, extract_s = compute_or_load_embeddings(cfg, device, args.recompute, per_class, seed)
-    print(f"Embeddings: " + ", ".join(f"{s} {d['X'].shape}" for s, d in data.items())
-          + (f" | extraídos en {extract_s:.1f} s" if extract_s else " | leídos de la caché"))
+    data, extract_s, from_cache = compute_or_load_embeddings(cfg, device, args.recompute,
+                                                             per_class, seed)
+    print("Embeddings: " + ", ".join(f"{s} {d['X'].shape}" for s, d in data.items())
+          + (" | leídos de la caché" if from_cache else "")
+          + f" | extracción: {extract_s:.1f} s")
+    t_model = time.perf_counter()
 
     # 2. Búsqueda de C en validación (presupuesto explícito)
     search = search_C(data, C_grid, bcfg["max_iter"], seed)
@@ -70,10 +73,16 @@ def main() -> None:
         per_class_rows.append(pcm)
         df = pd.DataFrame({"path": data[split]["path"], "label": y})
         df["class"] = [classes[i] for i in y]
-        predictions_frame(df, proba, classes).to_csv(
-            results / f"baseline_predicciones_{split}.csv", index=False)
+        pred = predictions_frame(df, proba, classes)
+        pred.to_csv(results / f"baseline_predicciones_{split}.csv", index=False)
+        origin_file = Path(cfg["results_dir"]) / "origen_imagenes.csv"
+        if split == "test" and origin_file.exists():  # desempeño según el origen de la imagen
+            origin = pd.read_csv(origin_file).set_index("path")["origin"]
+            metrics_by_group(pred, origin).to_csv(
+                results / "baseline_metricas_por_origen.csv", index=False)
         confusion(y, proba.argmax(axis=1), classes).to_csv(results / f"baseline_confusion_{split}.csv")
-    total_s = time.perf_counter() - t_total
+    # Presupuesto: extracción (medida cuando se calcularon los embeddings) + búsqueda + modelo final
+    total_s = extract_s + time.perf_counter() - t_model
 
     metrics = pd.DataFrame(rows)
     metrics.to_csv(results / "baseline_metricas.csv", index=False)
@@ -88,7 +97,7 @@ def main() -> None:
         "embedding_seconds": round(extract_s, 1),
         "search_seconds": round(search["fit_seconds"].sum(), 1),
         "total_seconds": round(total_s, 1), "device": str(device),
-        "embeddings_from_cache": extract_s == 0,
+        "embeddings_from_cache": from_cache,
     }])
     budget.to_csv(results / "baseline_presupuesto.csv", index=False)
     if not args.demo:

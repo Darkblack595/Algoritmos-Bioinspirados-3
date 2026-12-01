@@ -11,16 +11,53 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.dataset import SPLITS, export_image_cache
+from src.dataset import SPLITS, cache_path, eval_transform, export_image_cache, load_rgb
 from src.utils import load_config
+
+
+def benchmark(cfg: dict, n: int = 150, seed: int = 0) -> pd.DataFrame:
+    """Milisegundos por imagen para leer y transformar desde el original y desde la caché.
+
+    Compara una muestra de imágenes de 640x480 y otra de fotos de celular (EXIF), y estima
+    el tiempo de lectura de una época completa con un solo proceso.
+    """
+    origin = pd.read_csv(Path(cfg["results_dir"]) / "origen_imagenes.csv")
+    tf = eval_transform(cfg)
+    samples = {"640x480": origin[origin["resolution"] == "640x480"],
+               "foto de celular": origin[origin["origin"] == "celular con EXIF"]}
+    rows = []
+    for kind, df in samples.items():
+        paths = df["path"].sample(min(n, len(df)), random_state=seed).tolist()
+        for source in ("original", "cache"):
+            files = paths if source == "original" else [cache_path(p, cfg) for p in paths]
+            t0 = time.perf_counter()
+            for f in files:
+                tf(load_rgb(f))
+            rows.append({"tipo": kind, "lectura": source,
+                         "ms_por_imagen": 1000 * (time.perf_counter() - t0) / len(files)})
+    table = pd.DataFrame(rows).pivot(index="tipo", columns="lectura", values="ms_por_imagen")
+    n640 = int((origin["resolution"] == "640x480").sum())
+    n_rest = len(origin) - n640
+    table.loc["época estimada (s)"] = [
+        (n640 * table.loc["640x480", c] + n_rest * table.loc["foto de celular", c]) / 1000
+        for c in table.columns]
+    return table
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="modulo_2/config.json")
     parser.add_argument("--overwrite", action="store_true", help="regenera las copias existentes")
+    parser.add_argument("--benchmark", action="store_true",
+                        help="solo mide la lectura desde originales frente a la caché")
     args = parser.parse_args()
     cfg = load_config(args.config)
+
+    if args.benchmark:
+        table = benchmark(cfg)
+        table.round(1).to_csv(Path(cfg["results_dir"]) / "cache_benchmark.csv")
+        print(table.round(1).to_string())
+        return
 
     paths = pd.concat([pd.read_csv(Path(cfg["processed_data_dir"]) / f"{s}.csv")
                        for s in SPLITS])["path"].tolist()

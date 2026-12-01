@@ -74,12 +74,15 @@ def extract_embeddings(model: torch.nn.Module, df: pd.DataFrame, cfg: dict,
 
 
 def compute_or_load_embeddings(cfg: dict, device: torch.device, recompute: bool = False,
-                               per_class: int | None = None, seed: int = 0) -> tuple[dict, float]:
+                               per_class: int | None = None,
+                               seed: int = 0) -> tuple[dict, float, bool]:
     """Embeddings de train, val y test, con caché en disco.
 
-    Devuelve ({split: {"X", "y", "path"}}, segundos de extracción). La caché guarda las
-    rutas y la transformación usada; si no coinciden con las particiones actuales se
-    recalcula. En modo demostración (`per_class`) se toma un subconjunto por clase.
+    Devuelve ({split: {"X", "y", "path"}}, segundos de extracción, si vienen de la caché).
+    La caché guarda las rutas, la transformación usada y el tiempo que tomó la extracción,
+    para que el presupuesto de cómputo sea el mismo aunque los embeddings se lean de disco.
+    Si las rutas o la transformación no coinciden con las actuales, se recalcula. En modo
+    demostración (`per_class`) se toma un subconjunto por clase.
     """
     bcfg = cfg["baseline"]
     cache = Path(bcfg["embeddings_file"])
@@ -93,6 +96,8 @@ def compute_or_load_embeddings(cfg: dict, device: torch.device, recompute: bool 
             np.array_equal(z[f"path_{s}"], dfs[s]["path"].to_numpy(dtype=str)) for s in SPLITS)
         if ok:
             data = {s: {"X": z[f"X_{s}"], "y": z[f"y_{s}"], "path": z[f"path_{s}"]} for s in SPLITS}
+            elapsed = float(z["extract_seconds"]) if "extract_seconds" in z else float("nan")
+    from_cache = data is not None
     if data is None:
         model = build_feature_extractor(cfg["pretrained_weights"], device)
         t0 = time.perf_counter()
@@ -104,13 +109,13 @@ def compute_or_load_embeddings(cfg: dict, device: torch.device, recompute: bool 
         elapsed = time.perf_counter() - t0
         if not per_class:
             cache.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(cache, stamp=stamp, **{
+            np.savez_compressed(cache, stamp=stamp, extract_seconds=elapsed, **{
                 f"{k}_{s}": data[s][k] for s in SPLITS for k in ("X", "y", "path")})
     elif per_class:
         for s in SPLITS:
             idx = subsample_per_class(dfs[s].reset_index(drop=True), per_class, seed).index
             data[s] = {k: v[idx] for k, v in data[s].items()}
-    return data, elapsed
+    return data, elapsed, from_cache
 
 
 # ------------------------------------------------------------------ regresión logística

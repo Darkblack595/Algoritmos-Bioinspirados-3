@@ -31,6 +31,17 @@ def confusion(y_true, y_pred, classes: list[str]) -> pd.DataFrame:
                         columns=pd.Index(classes, name="predicha"))
 
 
+def metrics_by_group(pred: pd.DataFrame, group: pd.Series) -> pd.DataFrame:
+    """Exactitud y F1 macro por subgrupo (por ejemplo, el origen de la imagen).
+
+    `pred` es la salida de predictions_frame; `group` se alinea por la columna path.
+    """
+    df = pred.merge(group.rename("group").reset_index(), on="path", how="left")
+    rows = [{"group": g, "n": len(d), **classification_metrics(d["label"], d["pred"])}
+            for g, d in df.groupby("group")]
+    return pd.DataFrame(rows)
+
+
 def predictions_frame(df: pd.DataFrame, proba: np.ndarray, classes: list[str]) -> pd.DataFrame:
     """Una fila por imagen: ruta, etiqueta real, predicha y las probabilidades de cada clase.
 
