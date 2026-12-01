@@ -68,6 +68,12 @@
   "verify_thresholds": [0, 2, 4, 6, 8, 10, 12],
   "epochs": 30,
   "patience": 5,
-  "alert_threshold": 0.5,
+  "alerts": {
+    "alert_classes": ["other_activities", "talking_phone", "texting_phone"],
+    "threshold": 0.5,
+    "assumed_prevalence": 0.1,
+    "cost_ratio": 5,
+    "cost_ratios": [1, 2, 5, 10, 20, 50]
+  },
   "training_seeds": {"start": 100, "count": 30}
 }

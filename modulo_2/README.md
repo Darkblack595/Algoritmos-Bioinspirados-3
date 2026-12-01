@@ -143,6 +143,42 @@ Salidas: `results/finetune_busqueda.csv`, `finetune_historial.csv`, `finetune_se
 `figures/finetune_busqueda.png`, `figures/finetune_curvas_aprendizaje.png` y
 `models/finetune_seleccionada_seed100.pt`.
 
+## Evaluación final con 30 semillas
+
+    python modulo_2/run_final_evaluation.py                 # CNN y ajuste fino, semillas 100 a 129
+    python modulo_2/run_final_evaluation.py --families cnn  # una sola red
+    python modulo_2/run_final_evaluation.py --demo          # demostración (< 1 min)
+
+Entrena la configuración seleccionada de cada red (`cnn.selected`, `finetune.selected`)
+con cada semilla y la evalúa una vez en prueba. Cada semilla se guarda al terminar: si la
+corrida se interrumpe, al relanzarla continúa con las que faltan. Salidas:
+`results/final_metricas_semillas.csv`, `final_resumen.csv` (media, desviación, mínimo y
+máximo), `figures/final_f1_semillas.png` y el modelo de la semilla 100
+(`models/<red>_final_seed100.pt`), que usan el análisis y la aplicación.
+
+## Análisis del mejor modelo: errores, Grad-CAM y alertas
+
+    python modulo_2/run_analysis.py                                  # mejor red según validación
+    python modulo_2/run_analysis.py --cost-ratio 10 --prevalence 0.05 # otros supuestos de negocio
+
+Matriz de confusión en prueba, galerías de 10 aciertos y 10 errores (una imagen por grupo
+de casi duplicados) con su mapa Grad-CAM, y política de alertas: «con alerta» =
+`alerts.alert_classes`; puntaje = suma de sus probabilidades; para cada umbral, falsas
+alarmas y distracciones no detectadas por cada 1.000 imágenes, con la proporción de prueba
+y con la prevalencia supuesta `alerts.assumed_prevalence`; umbral de menor costo esperado
+según `alerts.cost_ratio` (costo de una omisión / costo de una falsa alarma).
+Salidas con prefijo `analisis_` en `results/` y `figures/`.
+
+## Inferencia (aplicación web)
+
+```python
+from PIL import Image
+from src.inference import load_model, predict_image   # con modulo_2 en sys.path
+model, cfg = load_model("finetune")                   # modelo guardado, sin reentrenar
+r = predict_image(Image.open("foto.jpg"), model, cfg, threshold=0.5)
+r["class"], r["probabilities"], r["alert"], r["alert_score"], r["gradcam"]
+```
+
 ## Pruebas
 
     python -m unittest discover -s modulo_2/tests -v

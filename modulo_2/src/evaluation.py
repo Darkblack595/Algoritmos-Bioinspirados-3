@@ -36,9 +36,10 @@ def metrics_by_group(pred: pd.DataFrame, group: pd.Series) -> pd.DataFrame:
 
     `pred` es la salida de predictions_frame; `group` se alinea por la columna path.
     """
-    df = pred.merge(group.rename("group").reset_index(), on="path", how="left")
+    df = pred[["path", "label", "pred"]].merge(group.rename("_subgroup").reset_index(),
+                                               on="path", how="left")
     rows = [{"group": g, "n": len(d), **classification_metrics(d["label"], d["pred"])}
-            for g, d in df.groupby("group")]
+            for g, d in df.groupby("_subgroup")]
     return pd.DataFrame(rows)
 
 
