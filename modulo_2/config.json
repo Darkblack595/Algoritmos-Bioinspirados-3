@@ -1,0 +1,19 @@
+{
+  "seed": 1983,
+  "raw_data_dir": "data/raw/modulo_2",
+  "processed_data_dir": "data/processed/modulo_2/Multi-Class Driver Behavior Image Dataset",
+  "results_dir": "modulo_2/results",
+  "figures_dir": "modulo_2/figures",
+  "models_dir": "modulo_2/models",
+  "image_size": 224,
+  "batch_size": 32,
+  "num_workers": 2,
+  "split": {"train": 0.7, "val": 0.15, "test": 0.15},
+  "hash_threshold": 5,
+  "epochs": 30,
+  "patience": 5,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "alert_threshold": 0.5,
+  "training_seeds": {"start": 100, "count": 30}
+}
