@@ -43,17 +43,25 @@ Codificamos cinco preferencias Multi-Hot y dos atributos familiares; cada destin
 
 ## Fundamentación matemática
 
-Popularidad: \(s_i=\sum_u y_{ui}\) en entrenamiento, donde \(y_{ui}=1[r_{ui}\ge4]\). Se compararon cinco configuraciones. Factorización de matrices:
+Popularidad: <span class="math-inline" markdown="0">\(s_i=\sum_u y_{ui}\)</span> en entrenamiento, donde <span class="math-inline" markdown="0">\(y_{ui}=1[r_{ui}\ge4]\)</span>. Se compararon cinco configuraciones. Factorización de matrices:
 
-$$\hat r_{ui}=\mu+b_u+b_i+p_u^Tq_i.$$
 
-Ajustamos por SGD sobre pares observados, minimizando la media de \(\frac12[(r-\hat r)^2+\lambda(b_u^2+b_i^2+\|p_u\|^2+\|q_i\|^2)]\). El gradiente de los factores, por ejemplo, es \(-e q_i+\lambda p_u\), con \(e=r-\hat r\). La actualización resta el gradiente multiplicado por la tasa de aprendizaje. Para un usuario desconocido se recurre a popularidad. La configuración final tiene dos factores y 2073 parámetros entrenables.
+
+<div class="math-display" markdown="0">\[\hat r_{ui}=\mu+b_u+b_i+p_u^Tq_i.\]</div>
+
+
+
+Ajustamos por SGD sobre pares observados, minimizando la media de <span class="math-inline" markdown="0">\(\frac12[(r-\hat r)^2+\lambda(b_u^2+b_i^2+\&#124;p_u\&#124;^2+\&#124;q_i\&#124;^2)]\)</span>. El gradiente de los factores, por ejemplo, es <span class="math-inline" markdown="0">\(-e q_i+\lambda p_u\)</span>, con <span class="math-inline" markdown="0">\(e=r-\hat r\)</span>. La actualización resta el gradiente multiplicado por la tasa de aprendizaje. Para un usuario desconocido se recurre a popularidad. La configuración final tiene dos factores y 2073 parámetros entrenables.
 
 La red híbrida concatena embeddings de usuario y destino con sus características explícitas:
 
-$$x=[p_u;q_i;c_u;c_i],\quad z_1=xW_1+b_1,\quad h=\max(0,z_1),\quad z_2=hW_2+b_2,\quad \hat y=\sigma(z_2)=1/(1+e^{-z_2}).$$
 
-La configuración final usa 2 dimensiones de usuario, 1 de destino, 7 características de usuario y 5 de destino: 15 entradas, 8 neuronas ReLU y una salida sigmoide. Parámetros: \(686(2)+5+15(8)+8+8+1=1514\). Se enmascara el embedding de usuario con probabilidad 0,3 durante entrenamiento y se utiliza un vector fijo de ceros ante usuarios desconocidos.
+
+<div class="math-display" markdown="0">\[x=[p_u;q_i;c_u;c_i],\quad z_1=xW_1+b_1,\quad h=\max(0,z_1),\quad z_2=hW_2+b_2,\quad \hat y=\sigma(z_2)=1/(1+e^{-z_2}).\]</div>
+
+
+
+La configuración final usa 2 dimensiones de usuario, 1 de destino, 7 características de usuario y 5 de destino: 15 entradas, 8 neuronas ReLU y una salida sigmoide. Parámetros: <span class="math-inline" markdown="0">\(686(2)+5+15(8)+8+8+1=1514\)</span>. Se enmascara el embedding de usuario con probabilidad 0,3 durante entrenamiento y se utiliza un vector fijo de ceros ante usuarios desconocidos.
 
 <figure>
 <img src="{{ '/assets/m3/arquitectura_neuronal.png' | relative_url }}" alt="Arquitectura seleccionada" loading="lazy">
@@ -63,19 +71,27 @@ La configuración final usa 2 dimensiones de usuario, 1 de destino, 7 caracterí
 
 ### Pérdida, retropropagación y Adam
 
-La verosimilitud Bernoulli para una observación es \(p^y(1-p)^{1-y}\). Su logaritmo negativo da BCE, implementada de manera estable como \(\ell(z,y)=\log(1+e^z)-yz\). Para un lote B:
+La verosimilitud Bernoulli para una observación es <span class="math-inline" markdown="0">\(p^y(1-p)^{1-y}\)</span>. Su logaritmo negativo da BCE, implementada de manera estable como <span class="math-inline" markdown="0">\(\ell(z,y)=\log(1+e^z)-yz\)</span>. Para un lote B:
 
-$$J=\frac1{|B|}\sum_{j\in B}w_j\ell(z_j,y_j)+\frac{\lambda}{2}\sum_{\theta\in\{P,Q,W_1,W_2\}}\|\theta\|^2.$$
+
+
+<div class="math-display" markdown="0">\[J=\frac1{&#124;B&#124;}\sum_{j\in B}w_j\ell(z_j,y_j)+\frac{\lambda}{2}\sum_{\theta\in\{P,Q,W_1,W_2\}}\&#124;\theta\&#124;^2.\]</div>
+
+
 
 Los positivos pesan 858/121 y los negativos observados pesan 1. No muestreamos negativos desconocidos: ausencia de interacción no implica rechazo. La salida es una puntuación de ranking, no una probabilidad calibrada de compra.
 
-Derivando BCE y sigmoide se obtiene \(\partial\ell/\partial z=\hat y-y\). Para cada lote, \(\delta_2=w(\hat y-y)/|B|\), \(\delta_1=(\delta_2W_2^T)\odot1[z_1>0]\). Los gradientes de matrices son \(h^T\delta_2+\lambda W_2\) y \(x^T\delta_1+\lambda W_1\); los sesgos suman las deltas. El gradiente de entrada se acumula en las filas de embeddings correspondientes mediante np.add.at. El vector desconocido permanece fijo.
+Derivando BCE y sigmoide se obtiene <span class="math-inline" markdown="0">\(\partial\ell/\partial z=\hat y-y\)</span>. Para cada lote, <span class="math-inline" markdown="0">\(\delta_2=w(\hat y-y)/&#124;B&#124;\)</span>, <span class="math-inline" markdown="0">\(\delta_1=(\delta_2W_2^T)\odot1[z_1&gt;0]\)</span>. Los gradientes de matrices son <span class="math-inline" markdown="0">\(h^T\delta_2+\lambda W_2\)</span> y <span class="math-inline" markdown="0">\(x^T\delta_1+\lambda W_1\)</span>; los sesgos suman las deltas. El gradiente de entrada se acumula en las filas de embeddings correspondientes mediante np.add.at. El vector desconocido permanece fijo.
 
-Adam (Kingma y Ba, 2015) actualiza los momentos \(m_t=\beta_1m_{t-1}+(1-\beta_1)g_t\), \(v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\), corrige sesgos y aplica
+Adam (Kingma y Ba, 2015) actualiza los momentos <span class="math-inline" markdown="0">\(m_t=\beta_1m_{t-1}+(1-\beta_1)g_t\)</span>, <span class="math-inline" markdown="0">\(v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\)</span>, corrige sesgos y aplica
 
-$$\theta_t=\theta_{t-1}-\eta\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\epsilon}.$$
 
-Se usa \(\eta=0.003,\lambda=0.001\), minibatch 64, máximo 150 épocas, mínimo 40 antes de detenerse, paciencia 25 y mejora mínima 0,0001. Restauramos el máximo NDCG warm observado. Ambas familias entrenables compararon 13 configuraciones con tres semillas y evaluaron 30 instancias finales (100–129); semilla 100 representa la aplicación. El tiempo total registrado fue 79,07 s para factorización y 147,86 s para red; incluye operaciones de evaluación y no supone igualdad de costo por corrida.
+
+<div class="math-display" markdown="0">\[\theta_t=\theta_{t-1}-\eta\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\epsilon}.\]</div>
+
+
+
+Se usa <span class="math-inline" markdown="0">\(\eta=0.003,\lambda=0.001\)</span>, minibatch 64, máximo 150 épocas, mínimo 40 antes de detenerse, paciencia 25 y mejora mínima 0,0001. Restauramos el máximo NDCG warm observado. Ambas familias entrenables compararon 13 configuraciones con tres semillas y evaluaron 30 instancias finales (100–129); semilla 100 representa la aplicación. El tiempo total registrado fue 79,07 s para factorización y 147,86 s para red; incluye operaciones de evaluación y no supone igualdad de costo por corrida.
 
 <figure>
 <img src="{{ '/assets/m3/aprendizaje_neuronal.png' | relative_url }}" alt="Curvas de aprendizaje y checkpoint restaurado" loading="lazy">
@@ -90,17 +106,29 @@ Se usa \(\eta=0.003,\lambda=0.001\), minibatch 64, máximo 150 épocas, mínimo 
 
 ## Métricas de ranking
 
-Sea \(R_u\) el conjunto de positivos reservados y \(L_u^K\) la lista de hasta K candidatos que excluye el historial de entrenamiento.
+Sea <span class="math-inline" markdown="0">\(R_u\)</span> el conjunto de positivos reservados y <span class="math-inline" markdown="0">\(L_u^K\)</span> la lista de hasta K candidatos que excluye el historial de entrenamiento.
 
-$$Precision@K=\frac{|L_u^K\cap R_u|}{|L_u^K|},\qquad Recall@K=\frac{|L_u^K\cap R_u|}{|R_u|}.$$
 
-Usamos longitud efectiva en Precision. Con relevancia binaria \(rel_j=1[i_j\in R_u]\):
 
-$$DCG@K=\sum_{j=1}^{|L_u^K|}\frac{rel_j}{\log_2(j+1)},\qquad NDCG@K=\frac{DCG@K}{\sum_{j=1}^{\min(K,|R_u|)}1/\log_2(j+1)}.$$
+<div class="math-display" markdown="0">\[Precision@K=\frac{&#124;L_u^K\cap R_u&#124;}{&#124;L_u^K&#124;},\qquad Recall@K=\frac{&#124;L_u^K\cap R_u&#124;}{&#124;R_u&#124;}.\]</div>
+
+
+
+Usamos longitud efectiva en Precision. Con relevancia binaria <span class="math-inline" markdown="0">\(rel_j=1[i_j\in R_u]\)</span>:
+
+
+
+<div class="math-display" markdown="0">\[DCG@K=\sum_{j=1}^{&#124;L_u^K&#124;}\frac{rel_j}{\log_2(j+1)},\qquad NDCG@K=\frac{DCG@K}{\sum_{j=1}^{\min(K,&#124;R_u&#124;)}1/\log_2(j+1)}.\]</div>
+
+
 
 Promediamos por usuario evaluable. Cobertura se calcula globalmente:
 
-$$Coverage@K=\frac{|\bigcup_u L_u^K|}{|I|}.$$
+
+
+<div class="math-display" markdown="0">\[Coverage@K=\frac{&#124;\bigcup_u L_u^K&#124;}{&#124;I&#124;}.\]</div>
+
+
 
 Para un ranking uniforme con C candidatos, R relevantes y L = min(K,C), Precision esperada = R/C, Recall = L/C y DCG esperado = (R/C) por la suma de descuentos. Esto permite contextualizar el catálogo reducido.
 
@@ -139,7 +167,7 @@ Para un ranking uniforme con C candidatos, R relevantes y L = min(K,C), Precisio
 </figure>
 
 
-PCA centra la matriz Q y aplica SVD: \(Q_c=U\Sigma V^T\), proyección \(U_2\Sigma_2\). El modelo ganador tiene una dimensión: PC1 explica 100% y PC2 es cero. La proximidad de Goa y Kerala no demuestra semejanza semántica; el checkpoint representativo se restauró a la época 7.
+PCA centra la matriz Q y aplica SVD: <span class="math-inline" markdown="0">\(Q_c=U\Sigma V^T\)</span>, proyección <span class="math-inline" markdown="0">\(U_2\Sigma_2\)</span>. El modelo ganador tiene una dimensión: PC1 explica 100% y PC2 es cero. La proximidad de Goa y Kerala no demuestra semejanza semántica; el checkpoint representativo se restauró a la época 7.
 
 ## Preguntas de negocio
 
@@ -155,7 +183,7 @@ Comparamos popularidad, compatibilidad explícita (producto escalar de preferenc
 
 ### Concentración y capacidad
 
-La cuota \(s_i\) de exposición es la fracción de recomendaciones que recibe cada destino; \(HHI=\sum_i s_i^2\), con mínimo 0,2 para cinco destinos. Para primeras posiciones, HHI cold es 1 para popularidad/MF y 0,5444 para la red (media entre semillas). La popularidad media recomendada pondera los conteos de entrenamiento por cuotas.
+La cuota <span class="math-inline" markdown="0">\(s_i\)</span> de exposición es la fracción de recomendaciones que recibe cada destino; <span class="math-inline" markdown="0">\(HHI=\sum_i s_i^2\)</span>, con mínimo 0,2 para cinco destinos. Para primeras posiciones, HHI cold es 1 para popularidad/MF y 0,5444 para la red (media entre semillas). La popularidad media recomendada pondera los conteos de entrenamiento por cuotas.
 
 <figure>
 <img src="{{ '/assets/m3/final/concentracion_final_test.png' | relative_url }}" alt="Cobertura y concentración warm" loading="lazy">
@@ -173,7 +201,7 @@ La cuota \(s_i\) de exposición es la fracción de recomendaciones que recibe ca
 </figure>
 
 
-Simulamos 1000 usuarios mensuales, 60% warm, dos viajeros por reserva y 50 plazas por ruta. Con tasa q, cuota combinada de primera posición \(s_i\), demanda \(D_i=1000q(2)s_i\); déficit \(F_i=\max(0,D_i-50)\). A conversión hipotética del 10%, el déficit usando cuotas promedio es 111,85 pasajeros (popularidad), 57,70 (MF), 27,25 (red). Para instancias representativas, MF obtiene 45,95 y red 94,64. La saturación de rutas puede coexistir con plazas ociosas; no confundimos exposición con compras.
+Simulamos 1000 usuarios mensuales, 60% warm, dos viajeros por reserva y 50 plazas por ruta. Con tasa q, cuota combinada de primera posición <span class="math-inline" markdown="0">\(s_i\)</span>, demanda <span class="math-inline" markdown="0">\(D_i=1000q(2)s_i\)</span>; déficit <span class="math-inline" markdown="0">\(F_i=\max(0,D_i-50)\)</span>. A conversión hipotética del 10%, el déficit usando cuotas promedio es 111,85 pasajeros (popularidad), 57,70 (MF), 27,25 (red). Para instancias representativas, MF obtiene 45,95 y red 94,64. La saturación de rutas puede coexistir con plazas ociosas; no confundimos exposición con compras.
 
 <figure>
 <img src="{{ '/assets/m3/business/capacidad_promedio.png' | relative_url }}" alt="Capacidad con cuotas promedio" loading="lazy">

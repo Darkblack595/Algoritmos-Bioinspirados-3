@@ -29,3 +29,41 @@ Registramos errores comprobados mediante inspección del código, experimentos o
 Las pruebas numéricas de gradientes, restauración de checkpoints, equivalencia de NDCG y persistencia de modelos permiten comprobar propuestas de IA. La referencia aleatoria superó los promedios de los modelos ajustados en prueba; esto limita nuestras conclusiones, pero no constituye por sí mismo una alucinación. Las conversiones comerciales son escenarios, no datos observados.
 
 Pendiente: incorporar evidencias adicionales y prompts literales disponibles de los otros módulos. No contamos como alucinaciones errores propios de shell ni riesgos aún no comprobados.
+
+
+## Hallazgo 7 · Código (Módulo 2): Paralelizar el entrenamiento sin estimar la memoria del sistema
+
+1. **Prompt:** "Es posible que la CNN y la ResNet se entrenen en paralelo para ahorrar tiempo? El entrenamiento se va a demorar horas si vamos a este paso."
+2. **Respuesta de la IA:** Afirmó que, en efecto, era posible entrenar la CNN y la ResNet18 en la misma GPU, justificándolo solo con la memoria de la GPU ("la CNN usa 0,7 GB y ResNet18 1,5 GB").
+3. **Cómo sospechamos:** un comando falla al cargar PyTorch mientras corrían los dos entrenamientos: OSError: [WinError 1455] El archivo de paginación es demasiado pequeño... Error loading "...torch\lib\nvperf_host.dll".
+ Poco después, otro comando falló con `WinError 1455` («el archivo
+   de paginación es demasiado pequeño») y los dos entrenamientos se detuvieron.
+4. **Evidencia:** había 21 procesos de Python y 1 GB libre de 63,8 GB de memoria virtual. Cada
+   entrenamiento abría 4 procesos de carga persistentes por partición, y cada uno cargaba
+   PyTorch y las librerías de CUDA.
+```
+   procesos python: 21
+7.2 GB en uso (working set total)
+RAM libre: 1.6 GB de 15.8 GB
+Memoria virtual libre: 1.0 GB de 63.8 GB
+OpenBLAS error: Memory allocation still failed after 10 retries, giving up.
+OSError: [WinError 1455] ... Error loading "...cublas64_13.dll"
+
+```
+5. **Corrección:** Solo el conjunto de entrenamiento usa procesos de carga (los resultados no
+   cambian) y cada entrenamiento en paralelo usa 2.
+6. **Lección:** al paralelizar, estimar la memoria de CPU y del sistema por proceso, no solo
+   la de la GPU.
+
+## Uso de IA en el Módulo 2
+
+Usamos un asistente de programación (Claude Code) para leer los informes de avance del
+módulo, programar el cargador de datos, los modelos, el entrenamiento, la búsqueda de
+hiperparámetros, Grad-CAM y la política de alertas, y para redactar borradores del reporte.
+
+**Impacto en el resultado.** La IA aceleró la escritura del código y de los borradores, y
+propuso verificaciones que no estaban en el plan: reproducir la partición comparando sus
+hashes, medir el costo de leer las imágenes originales, auditar los metadatos de las
+imágenes y revisar los mapas de Grad-CAM. 
+
+*Fuente: bitácora del Módulo 2. Herramienta declarada por su responsable: Claude Code (modelo Claude Opus 5.5).*
