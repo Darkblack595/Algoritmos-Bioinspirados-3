@@ -78,6 +78,27 @@ def _ridge_row(sample: dict, scale: float, onehot: np.ndarray) -> np.ndarray:
     ).astype(np.float64)
 
 
+def baseline_params(config: dict) -> dict:
+    """Hiperparámetros de los modelos de referencia (config o resultado de la búsqueda)."""
+    params = {
+        "ridge_alpha": float(config["baselines"]["ridge_alpha"]),
+        "ar_lags": int(config["baselines"]["ar_lags"]),
+    }
+    if config["neural"].get("use_search_results", False):
+        import json
+
+        from .data_analysis import resolve_path
+
+        path = resolve_path(config["results_dir"]) / "busqueda" / "mejores_configuraciones.json"
+        if path.exists():
+            best = json.loads(path.read_text(encoding="utf-8"))
+            if "ridge" in best:
+                params["ridge_alpha"] = float(best["ridge"]["ridge_alpha"])
+            if "ar" in best:
+                params["ar_lags"] = int(best["ar"]["ar_lags"])
+    return params
+
+
 def fit_ridge(
     series_map: dict[str, RouteSeries],
     route_ids: list[str],
@@ -86,7 +107,8 @@ def fit_ridge(
     horizon: int,
     alpha: float,
     route_onehot: dict[str, np.ndarray],
-) -> dict[str, np.ndarray]:
+    return_model: bool = False,
+):
     """Ajusta un ridge multi-salida con todas las rutas y predice el horizonte."""
     features = []
     targets = []
@@ -112,6 +134,8 @@ def fit_ridge(
         row = _ridge_row(sample, series.scale, route_onehot[route_id])
         prediction = model.predict(row.reshape(1, -1))[0] * series.scale
         predictions[route_id] = np.clip(prediction, 0, None)
+    if return_model:
+        return predictions, model
     return predictions
 
 
@@ -167,9 +191,9 @@ def baseline_predictions(
     series_map: dict[str, RouteSeries],
     route_ids: list[str],
     origin: pd.Timestamp,
-    window: int,
+    history: int,
     horizon: int,
-    alpha: float,
+    params: dict,
     route_onehot: dict[str, np.ndarray],
 ) -> dict[str, np.ndarray]:
     """Despacha el modelo de referencia solicitado."""
@@ -190,9 +214,9 @@ def baseline_predictions(
             series_map,
             route_ids,
             origin,
-            window,
+            history,
             horizon,
-            alpha,
+            float(params["ridge_alpha"]),
             route_onehot,
         )
 
@@ -200,7 +224,18 @@ def baseline_predictions(
         for route_id in route_ids:
             series = series_map[route_id]
             ref_idx = series.reference_index(origin)
-            predictions[route_id] = fit_ar(series, ref_idx, horizon)
+            predictions[route_id] = fit_ar(series, ref_idx, horizon, lags=int(params["ar_lags"]))
         return predictions
 
     raise ValueError(f"Modelo de referencia desconocido: {model_name}")
+
+
+def baseline_n_parameters(model_name: str, params: dict, n_features: int, horizon: int) -> int:
+    """Parámetros ajustados por cada modelo de referencia (para la tabla de complejidad)."""
+    if model_name in ("naive_semanal", "naive_anual"):
+        return 0
+    if model_name == "ridge":
+        return int((n_features + 1) * horizon)
+    if model_name == "ar":
+        return int(params["ar_lags"]) + 1
+    raise ValueError(model_name)

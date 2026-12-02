@@ -1,0 +1,28 @@
+{
+  "links": {
+    "reporte": "https://PEGAR-AQUI-EL-LINK-DEL-BLOG",
+    "repositorio": "https://github.com/Darkblack595/Algoritmos-Bioinspirados-3",
+    "video_promocional": "https://PEGAR-AQUI-EL-LINK-DEL-VIDEO",
+    "videos_individuales": {
+      "Integrante 1": "https://PEGAR-AQUI",
+      "Integrante 2": "https://PEGAR-AQUI",
+      "Integrante 3": "https://PEGAR-AQUI"
+    }
+  },
+  "demanda": {
+    "forecasts_csv": "modulo_1/results/forecasts.csv",
+    "futuro_csv": "modulo_1/results/pronostico_futuro.csv",
+    "config_modulo": "modulo_1/config.json"
+  },
+  "conduccion": {
+    "modelo_pt": "modulo_2/models/best_model.pt",
+    "modelo_json": "modulo_2/models/best_model.json",
+    "umbral_alerta": 0.5
+  },
+  "recomendacion": {
+    "modelo_json": "modulo_3/models/hybrid_neural.json",
+    "codigo_modelo": "modulo_3/src/neural_model.py",
+    "datos_dir": "data/processed/modulo_3",
+    "k": 3
+  }
+}

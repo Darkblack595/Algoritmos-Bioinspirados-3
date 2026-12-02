@@ -1,2 +1,7 @@
-rutas,vehiculos_pico_total,despachos_pico_total,flota_total,conductores_total,p90_pico_promedio
-12,509,2015,567,766,5693.676970895351
+par,ruta,ciclo_h,demanda_pico_ida,demanda_pico_regreso,despachos_pico,vehiculos_operacion_pico,flota_con_reserva,conductores_nomina
+11001-15759,"Bogotá, D.C. → Sogamoso (Boyacá)",9.0,7894.370398814891,7553.75571439245,233,117,129,275
+11001-25307,"Bogotá, D.C. → Girardot (Cundinamarca)",7.0,6594.380009462247,6020.803657707038,194,76,84,160
+11001-41001,"Bogotá, D.C. → Neiva (Huila)",13.0,3123.1787710739372,4610.60189050966,136,99,109,211
+11001-50001,"Bogotá, D.C. → Villavicencio (Meta)",7.0,1986.1965612646597,5626.725297749233,166,65,72,101
+11001-73001,"Bogotá, D.C. → Ibagué (Tolima)",10.0,4430.564580913696,6082.302045894841,179,100,110,211
+11001-76001,"Bogotá, D.C. → Cali (Valle del Cauca)",22.0,6910.7117177285745,6793.7234204365,204,250,275,621

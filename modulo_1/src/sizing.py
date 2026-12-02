@@ -1,202 +1,193 @@
-"""Dimensionamiento de flota y conductores a partir del P90 pronosticado."""
+"""Dimensionamiento de flota y conductores a partir de un pronóstico diario.
+
+Notación (por par de rutas p = {A→B, B→A} y día t):
+
+* ŷ: pasajeros pronosticados (puntual o P90) en cada sentido.
+* C: capacidad del vehículo (sillas); ρ: ocupación objetivo.
+* T_v: duración de un viaje en un sentido (h); T_a: alistamiento en terminal (h).
+* T_c = 2 (T_v + T_a): tiempo de ciclo ida y regreso (h).
+* H_op: horas de operación al día.
+
+1. Despachos por sentido:           D = ceil(ŷ / (C ρ)).
+2. Vueltas por vehículo y día:       k = H_op / T_c.
+3. Vehículos en operación:           V_t = ceil(max(D_ida, D_reg) / k).
+   Cada ciclo cubre un despacho de ida y uno de regreso, por eso el sentido
+   más cargado define la flota y los dos sentidos comparten vehículos.
+4. Flota del par:                    F = ceil(max_t V_t · (1 + reserva)).
+5. Horas de conducción:              H_t = (D_ida + D_reg) · T_v.
+6. Conductores en nómina:
+       N = ceil( max( max_semana Σ H_t / H_sem ,  max_t H_t / H_dia · 7 / d ) / (1 − a) )
+   con H_sem = 42 h (CST art. 161, Ley 2101 de 2021), H_dia = 9 h, d = 6 días
+   trabajados por semana y a = ausentismo.
+"""
+from __future__ import annotations
+
+import copy
 import math
 
 import numpy as np
 import pandas as pd
 
+from .data_analysis import pair_key, route_name
+
 
 def _ceil(value: float) -> int:
-    if not np.isfinite(value) or value <= 0:
-        return 0
-    return int(math.ceil(value))
+    return int(math.ceil(round(float(value), 9)))
 
 
-def _fleet_for_trips(
-    dispatches_peak: float,
-    trips: float,
-    reserve: float,
-) -> int:
-    vehicles = _ceil(dispatches_peak / max(trips, 1.0))
-    return _ceil(vehicles * (1.0 + reserve))
+def pair_parameters(pair: str, op: dict) -> dict:
+    route = op["rutas"].get(pair)
+    if route is None:
+        raise KeyError(f"Falta el tiempo de viaje del par {pair} en config['operacion']['rutas'].")
+    viaje = float(route["duracion_viaje_h"])
+    alistamiento = float(route["alistamiento_h"])
+    return {"duracion_viaje_h": viaje, "ciclo_h": 2 * (viaje + alistamiento)}
 
 
-def size_fleet(forecasts: pd.DataFrame, config: dict) -> pd.DataFrame:
-    """Calcula vehículos y conductores por ruta con el P90 de prueba.
+def size_pair(daily: pd.DataFrame, pair: str, op: dict) -> pd.DataFrame:
+    """Despachos, vehículos y horas de conducción por día para un par.
 
-    Supuestos:
-    - Cada ruta-direction se opera con flota dedicada.
-    - Capacidad efectiva por viaje: ``capacidad * factor_de_ocupación``.
-    - Despachos diarios necesarios: ``ceil(P90 / capacidad_efectiva)``.
-    - Cada vehículo hace ``trips_per_vehicle_per_day`` viajes al día.
-    - La flota cubre el pico de todos los horizontes más una reserva.
-    - Los conductores cubren turnos, descansos y ausentismo.
+    ``daily`` tiene columnas ``fecha``, ``demanda_ida`` y ``demanda_regreso``.
     """
-    sizing = config["sizing"]
-    capacity = float(sizing["vehicle_capacity"])
-    load_factor = float(sizing["target_load_factor"])
-    trips = float(sizing["trips_per_vehicle_per_day"])
-    reserve = float(sizing["reserve_fleet_fraction"])
-    drivers_per_vehicle = float(sizing["drivers_per_vehicle"])
-    operating_days = float(sizing["operating_days_per_week"])
-    days_off = float(sizing["driver_days_off_per_week"])
+    params = pair_parameters(pair, op)
+    effective = float(op["capacidad_vehiculo"]) * float(op["ocupacion_objetivo"])
+    loops = float(op["horas_operacion_dia"]) / params["ciclo_h"]
 
-    capacity_eff = capacity * load_factor
+    table = daily.copy()
+    table["despachos_ida"] = np.ceil(table["demanda_ida"].clip(lower=0) / effective - 1e-9)
+    table["despachos_regreso"] = np.ceil(table["demanda_regreso"].clip(lower=0) / effective - 1e-9)
+    busiest = table[["despachos_ida", "despachos_regreso"]].max(axis=1)
+    table["vehiculos_operacion"] = np.ceil(busiest / loops - 1e-9)
+    table["horas_conduccion"] = (table["despachos_ida"] + table["despachos_regreso"]) * params["duracion_viaje_h"]
+    table["conductores_turno"] = np.ceil(table["horas_conduccion"] / float(op["jornada"]["horas_dia_max"]) - 1e-9)
+    table["par"] = pair
+    return table
 
-    test = forecasts[forecasts["split"] == "test"].copy()
-    if test.empty:
-        test = forecasts.copy()
 
-    test["despachos_dia"] = np.ceil(test["q90"] / capacity_eff).clip(lower=0)
-    test["vehiculos_dia"] = np.ceil(
-        test["despachos_dia"] / max(trips, 1.0)
-    ).clip(lower=0)
+def drivers_needed(table: pd.DataFrame, op: dict) -> int:
+    """Conductores en nómina para cubrir las horas de conducción de un periodo."""
+    jornada = op["jornada"]
+    hours = table.set_index("fecha")["horas_conduccion"].sort_index()
+    weekly_peak = hours.rolling(7, min_periods=1).sum().max()
+    by_week = weekly_peak / float(jornada["horas_semana_max"])
+    by_day = hours.max() / float(jornada["horas_dia_max"]) * 7 / float(jornada["dias_trabajo_semana"])
+    return _ceil(max(by_week, by_day) / (1 - float(op["ausentismo"])))
 
-    shift_factor = operating_days / max(operating_days - days_off, 1.0)
 
-    rows = []
-    for route_id, group in test.groupby("route_id"):
-        by_window = group.groupby("origin").agg(
-            p90_pico=("q90", "max"),
-            p90_medio=("q90", "mean"),
-            despachos_pico=("despachos_dia", "max"),
-            vehiculos_medio=("vehiculos_dia", "mean"),
-        )
-        dispatches_peak = float(by_window["despachos_pico"].max())
-        vehicles_peak = _ceil(dispatches_peak / max(trips, 1.0))
-        fleet = _fleet_for_trips(dispatches_peak, trips, reserve)
-        drivers = _ceil(fleet * drivers_per_vehicle * shift_factor)
-        rows.append(
+def pair_frames(forecast: pd.DataFrame, column: str, factor: float = 1.0) -> dict[str, pd.DataFrame]:
+    """Arma, por par de rutas, la tabla diaria de demanda de ida y de regreso."""
+    data = forecast.copy()
+    data["par"] = data["route_id"].map(pair_key)
+    frames = {}
+    for pair, group in data.groupby("par"):
+        directions = sorted(group["route_id"].unique())
+        outbound = next((r for r in directions if r.startswith("11001->")), directions[0])
+        wide = group.pivot_table(index="fecha", columns="route_id", values=column, aggfunc="mean")
+        result = pd.DataFrame({"fecha": wide.index})
+        result["ruta_ida"] = outbound
+        result["demanda_ida"] = wide[outbound].to_numpy() * factor
+        inbound = [r for r in directions if r != outbound]
+        result["ruta_regreso"] = inbound[0] if inbound else ""
+        result["demanda_regreso"] = wide[inbound[0]].to_numpy() * factor if inbound else 0.0
+        result["demanda_regreso"] = result["demanda_regreso"].fillna(0.0)
+        result["demanda_ida"] = result["demanda_ida"].fillna(0.0)
+        frames[pair] = result.reset_index(drop=True)
+    return frames
+
+
+def size_forecast(
+    forecast: pd.DataFrame,
+    column: str,
+    op: dict,
+    config: dict,
+    factor: float = 1.0,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Dimensiona todos los pares. Devuelve (tabla diaria, resumen por par)."""
+    daily_tables, summary = [], []
+    for pair, frame in pair_frames(forecast, column, factor).items():
+        table = size_pair(frame, pair, op)
+        fleet = _ceil(table["vehiculos_operacion"].max() * (1 + float(op["reserva_flota"])))
+        drivers = drivers_needed(table, op)
+        daily_tables.append(table)
+        summary.append(
             {
-                "route_id": route_id,
-                "p90_pico": float(group["q90"].max()),
-                "p90_medio": float(group["q90"].mean()),
-                "despachos_pico": int(dispatches_peak),
-                "vehiculos_pico": int(vehicles_peak),
-                "vehiculos_medio": float(by_window["vehiculos_medio"].mean()),
-                "flota_con_reserva": int(fleet),
-                "conductores": int(drivers),
+                "par": pair,
+                "ruta": route_name(frame["ruta_ida"].iloc[0], config),
+                "ciclo_h": pair_parameters(pair, op)["ciclo_h"],
+                "demanda_pico_ida": float(frame["demanda_ida"].max()),
+                "demanda_pico_regreso": float(frame["demanda_regreso"].max()),
+                "despachos_pico": int(table[["despachos_ida", "despachos_regreso"]].max(axis=1).max()),
+                "vehiculos_operacion_pico": int(table["vehiculos_operacion"].max()),
+                "flota_con_reserva": fleet,
+                "conductores_nomina": drivers,
             }
         )
-
-    result = pd.DataFrame(rows).sort_values("route_id").reset_index(drop=True)
-    result["pasajeros_p90_mes"] = result["p90_medio"] * 30.0
-    return result
+    return pd.concat(daily_tables, ignore_index=True), pd.DataFrame(summary)
 
 
-def fleet_sensitivity(forecasts: pd.DataFrame, config: dict) -> pd.DataFrame:
-    """Sensibilidad de la flota a los viajes por vehículo y por día."""
-    sizing = config["sizing"]
-    capacity = float(sizing["vehicle_capacity"])
-    load_factor = float(sizing["target_load_factor"])
-    reserve = float(sizing["reserve_fleet_fraction"])
-    trips_options = list(sizing.get("sensitivity_trips", [2, 4, 6]))
-
-    capacity_eff = capacity * load_factor
-
-    test = forecasts[forecasts["split"] == "test"].copy()
-    if test.empty:
-        test = forecasts.copy()
-
-    peak_dispatches = (
-        test.assign(despachos=np.ceil(test["q90"] / capacity_eff))
-        .groupby("route_id")["despachos"]
-        .max()
-    )
-
-    rows = []
-    for route_id, dispatches in peak_dispatches.items():
-        row = {"route_id": route_id, "despachos_pico": int(dispatches)}
-        for trips in trips_options:
-            row[f"flota_{trips}_viajes"] = _fleet_for_trips(
-                float(dispatches), float(trips), reserve
-            )
-        rows.append(row)
-    return pd.DataFrame(rows).sort_values("route_id").reset_index(drop=True)
-
-
-def fleet_summary(sizing: pd.DataFrame) -> pd.DataFrame:
-    """Totales de flota y conductores."""
-    if sizing.empty:
-        return pd.DataFrame(
-            [
-                {
-                    "rutas": 0,
-                    "flota_total": 0,
-                    "conductores_total": 0,
-                    "vehiculos_pico_total": 0,
-                    "despachos_pico_total": 0,
-                }
-            ]
-        )
-    return pd.DataFrame(
-        [
-            {
-                "rutas": len(sizing),
-                "vehiculos_pico_total": int(sizing["vehiculos_pico"].sum()),
-                "despachos_pico_total": int(sizing["despachos_pico"].sum()),
-                "flota_total": int(sizing["flota_con_reserva"].sum()),
-                "conductores_total": int(sizing["conductores"].sum()),
-                "p90_pico_promedio": float(sizing["p90_pico"].mean()),
-            }
-        ]
-    )
-
-
-def select_sizing_model(artifacts: dict, config: dict) -> str:
-    """Modelo usado para dimensionar: config, o mejor MASE en prueba."""
-    sizing = config["sizing"]
-    explicit = sizing.get("model")
-    if explicit:
-        return explicit
-
-    metrics = artifacts.get("metrics_global")
-    if metrics is not None and not metrics.empty:
-        test = metrics[metrics["split"] == "test"]
-        if not test.empty:
-            return str(test.sort_values("mase").iloc[0]["model"])
-
-    forecasts = artifacts["forecasts"]
-    return str(forecasts["model"].iloc[0])
-
-
-def run_sizing(artifacts: dict, config: dict) -> dict:
-    """Calcula, guarda y devuelve el dimensionamiento."""
-    forecasts = artifacts["forecasts"]
-    model = select_sizing_model(artifacts, config)
-
-    # Se dimensiona con un solo modelo para no mezclar P90 entre modelos.
-    sizing_forecasts = forecasts[forecasts["model"] == model].copy()
-    if sizing_forecasts.empty:
-        sizing_forecasts = forecasts.copy()
-
-    sizing = size_fleet(sizing_forecasts, config)
-    summary = fleet_summary(sizing)
-    sensitivity = fleet_sensitivity(sizing_forecasts, config)
-
-    results_dir = artifacts["directories"]["results_dir"]
-    sizing.to_csv(results_dir / "dimensionamiento_flota.csv", index=False)
-    summary.to_csv(results_dir / "dimensionamiento_resumen.csv", index=False)
-    sensitivity.to_csv(results_dir / "dimensionamiento_sensibilidad.csv", index=False)
-
-    print(f"\nModelo usado para dimensionar: {model}")
-    print("Dimensionamiento de flota (P90 de prueba):")
-    print(
-        sizing[
-            [
-                "route_id",
-                "p90_pico",
-                "despachos_pico",
-                "vehiculos_pico",
-                "flota_con_reserva",
-                "conductores",
-            ]
-        ].to_string(index=False)
-    )
-    print("\nTotales:")
-    print(summary.to_string(index=False))
+def totals(summary: pd.DataFrame) -> dict:
     return {
-        "sizing": sizing,
-        "summary": summary,
-        "sensitivity": sensitivity,
-        "model": model,
+        "flota": int(summary["flota_con_reserva"].sum()),
+        "conductores": int(summary["conductores_nomina"].sum()),
     }
+
+
+def demand_sensitivity(forecast: pd.DataFrame, column: str, op: dict, config: dict) -> pd.DataFrame:
+    """Flota y conductores si la demanda real es un X % mayor o menor que el pronóstico."""
+    rows = []
+    for factor in op["sensibilidad_demanda"]:
+        _, summary = size_forecast(forecast, column, op, config, factor=1 + float(factor))
+        rows.append({"variacion_demanda": float(factor), **totals(summary)})
+    return pd.DataFrame(rows)
+
+
+PARAMETERS = {
+    "capacidad_vehiculo": ("capacidad_vehiculo",),
+    "ocupacion_objetivo": ("ocupacion_objetivo",),
+    "horas_operacion_dia": ("horas_operacion_dia",),
+    "duracion_viaje_h": ("rutas", "*", "duracion_viaje_h"),
+    "reserva_flota": ("reserva_flota",),
+    "ausentismo": ("ausentismo",),
+    "horas_semana_max": ("jornada", "horas_semana_max"),
+}
+
+
+def _scaled(op: dict, path: tuple, factor: float) -> dict:
+    new = copy.deepcopy(op)
+    if path[0] == "rutas":
+        for route in new["rutas"].values():
+            route[path[2]] = route[path[2]] * factor
+    elif len(path) == 2:
+        new[path[0]][path[1]] = new[path[0]][path[1]] * factor
+    else:
+        value = new[path[0]] * factor
+        if path[0] == "ocupacion_objetivo":
+            value = min(value, 1.0)
+        new[path[0]] = value
+    return new
+
+
+def parameter_sensitivity(forecast: pd.DataFrame, column: str, op: dict, config: dict) -> pd.DataFrame:
+    """Cambio de la flota total al mover cada parámetro ±delta (gráfico de tornado)."""
+    delta = float(op["sensibilidad_parametros"])
+    _, base_summary = size_forecast(forecast, column, op, config)
+    base = totals(base_summary)
+    rows = []
+    for name, path in PARAMETERS.items():
+        for sign in (-1, 1):
+            _, summary = size_forecast(forecast, column, _scaled(op, path, 1 + sign * delta), config)
+            result = totals(summary)
+            rows.append(
+                {
+                    "parametro": name,
+                    "cambio": sign * delta,
+                    "flota": result["flota"],
+                    "conductores": result["conductores"],
+                    "delta_flota": result["flota"] - base["flota"],
+                    "delta_conductores": result["conductores"] - base["conductores"],
+                }
+            )
+    table = pd.DataFrame(rows)
+    table["flota_base"] = base["flota"]
+    table["conductores_base"] = base["conductores"]
+    return table

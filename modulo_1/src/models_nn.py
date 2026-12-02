@@ -1,10 +1,20 @@
-"""Redes neuronales del módulo 1: MLP con ventanas y LSTM/GRU.
+"""Redes neuronales del módulo 1: MLP con ventanas de rezagos y LSTM/GRU.
 
-Los modelos se entrenan con todas las rutas a la vez. La serie se normaliza por
-la media de entrenamiento de cada ruta y la pérdida es Poisson (conteos) más
-pinball para el cuantil 0.9.
+Ambas redes se entrenan con todas las rutas a la vez (modelo global). La serie se
+divide por la media de entrenamiento de cada ruta y la red produce dos salidas
+para los 30 días del horizonte:
+
+* ``log_rate``: logaritmo de la tasa de un modelo de Poisson (pronóstico puntual).
+* ``q90``: cuantil 0.9 (``softplus`` para que sea positivo).
+
+Pérdida = NLL de Poisson + ``quantile_weight`` × pérdida pinball(0.9).
 """
+from __future__ import annotations
+
+import json
+import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -28,17 +38,17 @@ def build_pooled_dataset(
     series_map: dict[str, RouteSeries],
     route_ids: list[str],
     reference,
-    window: int,
+    history: int,
     horizon: int,
     route_onehot: dict[str, np.ndarray],
 ) -> PooledData:
-    """Apila muestras de todas las rutas hasta la fecha de referencia."""
+    """Apila las muestras de todas las rutas disponibles en la fecha de referencia."""
     seq_y, seq_d, static, target, scale, origin = [], [], [], [], [], []
 
     for route_id in route_ids:
         series = series_map[route_id]
         onehot = route_onehot[route_id]
-        for sample in series.training_samples(reference, horizon, window):
+        for sample in series.training_samples(reference, horizon, history):
             seq_y.append(sample["past_y"])
             seq_d.append(sample["past_d"])
             static.append(np.concatenate([sample["static"], onehot]))
@@ -60,28 +70,44 @@ def build_pooled_dataset(
 
 
 class Standardizer:
-    def __init__(self, values: np.ndarray) -> None:
-        self.mean = values.mean(axis=0)
-        self.std = values.std(axis=0)
-        self.std[self.std < 1e-6] = 1.0
+    def __init__(self, values: np.ndarray | None = None) -> None:
+        if values is not None:
+            self.mean = values.mean(axis=0)
+            self.std = values.std(axis=0)
+            self.std[self.std < 1e-6] = 1.0
 
     def transform(self, values: np.ndarray) -> np.ndarray:
         return (values - self.mean) / self.std
 
     def state_dict(self) -> dict:
-        return {"mean": self.mean.tolist(), "std": self.std.tolist()}
+        return {"mean": np.asarray(self.mean).tolist(), "std": np.asarray(self.std).tolist()}
+
+    @classmethod
+    def from_state(cls, state: dict) -> "Standardizer":
+        obj = cls()
+        obj.mean = np.asarray(state["mean"], dtype=np.float32)
+        obj.std = np.asarray(state["std"], dtype=np.float32)
+        return obj
 
 
 class MLPForecaster(nn.Module):
-    def __init__(self, input_dim: int, horizon: int, hidden: int = 64) -> None:
+    """Perceptrón multicapa sobre la ventana de rezagos y las variables estáticas."""
+
+    def __init__(
+        self,
+        input_dim: int,
+        horizon: int,
+        hidden: int = 64,
+        layers: int = 2,
+        dropout: float = 0.1,
+    ) -> None:
         super().__init__()
-        self.trunk = nn.Sequential(
-            nn.Linear(input_dim, hidden),
-            nn.ReLU(),
-            nn.Dropout(0.1),
-            nn.Linear(hidden, hidden),
-            nn.ReLU(),
-        )
+        blocks: list[nn.Module] = []
+        size = input_dim
+        for _ in range(max(1, layers)):
+            blocks += [nn.Linear(size, hidden), nn.ReLU(), nn.Dropout(dropout)]
+            size = hidden
+        self.trunk = nn.Sequential(*blocks)
         self.mean_head = nn.Linear(hidden, horizon)
         self.q90_head = nn.Linear(hidden, horizon)
 
@@ -94,11 +120,15 @@ class MLPForecaster(nn.Module):
 
 
 class RNNForecaster(nn.Module):
+    """LSTM (o GRU) sobre la secuencia diaria de pasajeros y despachos."""
+
     def __init__(
         self,
         static_dim: int,
         horizon: int,
-        hidden: int = 48,
+        hidden: int = 64,
+        layers: int = 1,
+        dropout: float = 0.1,
         cell: str = "lstm",
     ) -> None:
         super().__init__()
@@ -106,12 +136,14 @@ class RNNForecaster(nn.Module):
         self.rnn = rnn_class(
             input_size=2,
             hidden_size=hidden,
+            num_layers=max(1, layers),
+            dropout=dropout if layers > 1 else 0.0,
             batch_first=True,
         )
         self.head = nn.Sequential(
             nn.Linear(hidden + static_dim, hidden),
             nn.ReLU(),
-            nn.Dropout(0.1),
+            nn.Dropout(dropout),
         )
         self.mean_head = nn.Linear(hidden, horizon)
         self.q90_head = nn.Linear(hidden, horizon)
@@ -126,40 +158,87 @@ class RNNForecaster(nn.Module):
         return log_rate, q90
 
 
+def count_parameters(model: nn.Module) -> int:
+    return int(sum(p.numel() for p in model.parameters() if p.requires_grad))
+
+
+def neural_params(arch: str, config: dict) -> dict:
+    """Hiperparámetros de una familia: config.json o, si existe, el resultado de la búsqueda."""
+    params = dict(config["neural"][arch])
+    if config["neural"].get("use_search_results", False):
+        from .data_analysis import resolve_path
+
+        path = resolve_path(config["results_dir"]) / "busqueda" / "mejores_configuraciones.json"
+        if path.exists():
+            best = json.loads(path.read_text(encoding="utf-8"))
+            if arch in best:
+                params.update(best[arch])
+    return params
+
+
+def build_model(arch: str, static_dim: int, horizon: int, params: dict) -> nn.Module:
+    seq_window = int(params["seq_window"])
+    if arch == "mlp":
+        return MLPForecaster(
+            seq_window * 2 + static_dim,
+            horizon,
+            hidden=int(params["hidden"]),
+            layers=int(params["layers"]),
+            dropout=float(params["dropout"]),
+        )
+    cell = "lstm" if arch == "lstm" else "gru"
+    return RNNForecaster(
+        static_dim,
+        horizon,
+        hidden=int(params["hidden"]),
+        layers=int(params["layers"]),
+        dropout=float(params["dropout"]),
+        cell=cell,
+    )
+
+
 def _pinball(prediction: torch.Tensor, target: torch.Tensor, q: float) -> torch.Tensor:
     difference = target - prediction
     return torch.maximum(q * difference, (q - 1.0) * difference).mean()
 
 
-def _build_model(
-    arch: str,
-    input_dim: int,
-    static_dim: int,
-    horizon: int,
-    config: dict,
-) -> nn.Module:
-    hidden = int(config["neural"]["hidden"])
-    if arch == "mlp":
-        return MLPForecaster(input_dim, horizon, hidden=hidden)
-    cell = "lstm" if arch == "lstm" else "gru"
-    return RNNForecaster(static_dim, horizon, hidden=hidden, cell=cell)
+@dataclass
+class TrainedNet:
+    arch: str
+    model: nn.Module
+    standardizer: Standardizer
+    params: dict
+    seed: int
+    history: list[dict]
+    best_epoch: int
+    epochs_run: int
+    n_parameters: int
+    seconds: float
 
 
 def train_neural(
     arch: str,
     data: PooledData,
     horizon: int,
-    window: int,
     config: dict,
     seed: int,
-) -> tuple[nn.Module, Standardizer]:
-    """Entrena una red con pérdida Poisson + pinball y early stopping."""
+    params: dict | None = None,
+    max_epochs: int | None = None,
+) -> TrainedNet:
+    """Entrena una red con pérdida Poisson + pinball y parada temprana.
+
+    La validación interna para la parada temprana son las muestras más recientes
+    (``validation_fraction``) del conjunto disponible en el origen.
+    """
+    start = time.perf_counter()
+    params = dict(params or neural_params(arch, config))
+    seq_window = int(params["seq_window"])
     torch.manual_seed(seed)
     np.random.seed(seed)
-    torch.set_num_threads(1)
+    torch.set_num_threads(int(config.get("torch_threads", 1)))
 
     order = np.argsort(data.origin, kind="stable")
-    cut = max(1, int(len(order) * 0.85))
+    cut = max(1, int(len(order) * (1 - float(config["neural"]["validation_fraction"]))))
     train_idx = order[:cut]
     val_idx = order[cut:]
     if len(val_idx) == 0:
@@ -168,66 +247,62 @@ def train_neural(
     standardizer = Standardizer(data.static[train_idx])
     static_all = standardizer.transform(data.static).astype(np.float32)
 
-    seq_y = torch.from_numpy(data.seq_y)
-    seq_d = torch.from_numpy(data.seq_d)
+    seq_y = torch.from_numpy(data.seq_y[:, -seq_window:].copy())
+    seq_d = torch.from_numpy(data.seq_d[:, -seq_window:].copy())
     static = torch.from_numpy(static_all)
     target = torch.from_numpy(data.target / data.scale[:, None])
 
-    input_dim = window * 2 + static_all.shape[1]
-    model = _build_model(arch, input_dim, static_all.shape[1], horizon, config)
+    model = build_model(arch, static_all.shape[1], horizon, params)
     optimizer = torch.optim.Adam(
         model.parameters(),
-        lr=float(config["neural"]["learning_rate"]),
-        weight_decay=float(config["neural"]["weight_decay"]),
+        lr=float(params["learning_rate"]),
+        weight_decay=float(params["weight_decay"]),
     )
 
-    batch_size = int(config["neural"]["batch_size"])
-    epochs = int(config["neural"]["epochs"])
+    batch_size = int(params["batch_size"])
+    epochs = int(max_epochs or config["neural"]["max_epochs"])
     patience = int(config["neural"]["patience"])
     quantile_weight = float(config["neural"]["quantile_weight"])
     q90 = float(max(config["quantiles"]))
 
     def batch_loss(indices: torch.Tensor) -> torch.Tensor:
-        log_rate, q90_pred = model(
-            seq_y[indices],
-            seq_d[indices],
-            static[indices],
-        )
-        poisson = F.poisson_nll_loss(
-            log_rate,
-            target[indices],
-            log_input=True,
-            full=False,
-        )
+        log_rate, q90_pred = model(seq_y[indices], seq_d[indices], static[indices])
+        poisson = F.poisson_nll_loss(log_rate, target[indices], log_input=True, full=False)
         pinball = _pinball(q90_pred, target[indices], q90)
         return poisson + quantile_weight * pinball
 
     best_state = {key: value.detach().clone() for key, value in model.state_dict().items()}
     best_value = float("inf")
+    best_epoch = 0
     stale = 0
+    history: list[dict] = []
+    train_tensor = torch.from_numpy(train_idx)
+    val_tensor = torch.from_numpy(val_idx)
 
-    for _ in range(epochs):
+    for epoch in range(1, epochs + 1):
         model.train()
         permutation = torch.randperm(len(train_idx))
-        for start in range(0, len(permutation), batch_size):
-            chunk = permutation[start : start + batch_size]
-            indices = torch.from_numpy(train_idx)[chunk]
+        losses = []
+        for start_batch in range(0, len(permutation), batch_size):
+            indices = train_tensor[permutation[start_batch : start_batch + batch_size]]
             optimizer.zero_grad()
             loss = batch_loss(indices)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             optimizer.step()
+            losses.append(float(loss.item()) * len(indices))
 
         model.eval()
         with torch.no_grad():
-            value = float(batch_loss(torch.from_numpy(val_idx)).item())
+            value = float(batch_loss(val_tensor).item())
+        history.append(
+            {"epoch": epoch, "train_loss": float(np.sum(losses) / len(train_idx)), "val_loss": value}
+        )
         if value < best_value - 1e-4:
             best_value = value
+            best_epoch = epoch
             stale = 0
-            best_state = {
-                key: item.detach().clone()
-                for key, item in model.state_dict().items()
-            }
+            best_state = {key: item.detach().clone() for key, item in model.state_dict().items()}
         else:
             stale += 1
             if stale >= patience:
@@ -235,40 +310,92 @@ def train_neural(
 
     model.load_state_dict(best_state)
     model.eval()
-    return model, standardizer
+    return TrainedNet(
+        arch=arch,
+        model=model,
+        standardizer=standardizer,
+        params=params,
+        seed=int(seed),
+        history=history,
+        best_epoch=best_epoch,
+        epochs_run=len(history),
+        n_parameters=count_parameters(model),
+        seconds=time.perf_counter() - start,
+    )
 
 
 def predict_neural(
-    model: nn.Module,
-    standardizer: Standardizer,
+    net: TrainedNet,
     series_map: dict[str, RouteSeries],
     route_ids: list[str],
     origin,
-    window: int,
+    history: int,
     horizon: int,
     route_onehot: dict[str, np.ndarray],
 ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """Predice media y cuantil 0.9 para cada ruta en una ventana."""
+    """Predice media y cuantil 0.9 para cada ruta a partir de un origen."""
+    seq_window = int(net.params["seq_window"])
     predictions = {}
     for route_id in route_ids:
         series = series_map[route_id]
         ref_idx = series.reference_index(origin)
-        sample = series.sample(ref_idx, horizon, window)
-        static = np.concatenate(
-            [sample["static"], route_onehot[route_id]]
-        ).reshape(1, -1)
-        static = standardizer.transform(static).astype(np.float32)
+        sample = series.sample(ref_idx, horizon, history)
+        if sample is None:
+            raise RuntimeError(f"No se puede construir la muestra de {route_id} en {origin}.")
+        static = np.concatenate([sample["static"], route_onehot[route_id]]).reshape(1, -1)
+        static = net.standardizer.transform(static).astype(np.float32)
 
         with torch.no_grad():
-            log_rate, q90 = model(
-                torch.from_numpy(sample["past_y"]).reshape(1, -1),
-                torch.from_numpy(sample["past_d"]).reshape(1, -1),
+            log_rate, q90 = net.model(
+                torch.from_numpy(sample["past_y"][-seq_window:].copy()).reshape(1, -1),
+                torch.from_numpy(sample["past_d"][-seq_window:].copy()).reshape(1, -1),
                 torch.from_numpy(static),
             )
             mean = torch.exp(log_rate).numpy()[0] * series.scale
             upper = q90.numpy()[0] * series.scale
-        predictions[route_id] = (
-            np.clip(mean, 0, None),
-            np.clip(upper, 0, None),
-        )
+        predictions[route_id] = (np.clip(mean, 0, None), np.clip(upper, 0, None))
     return predictions
+
+
+def save_net(net: TrainedNet, directory: Path, route_ids: list[str], extra: dict | None = None) -> Path:
+    """Guarda pesos (``.pt``) y metadatos (``.json``) de una red entrenada."""
+    directory.mkdir(parents=True, exist_ok=True)
+    stem = f"{net.arch}_seed{net.seed:02d}"
+    torch.save(net.model.state_dict(), directory / f"{stem}.pt")
+    meta = {
+        "arch": net.arch,
+        "seed": net.seed,
+        "params": net.params,
+        "route_ids": route_ids,
+        "static_dim": int(len(net.standardizer.mean)),
+        "standardizer": net.standardizer.state_dict(),
+        "history": net.history,
+        "best_epoch": net.best_epoch,
+        "epochs_run": net.epochs_run,
+        "n_parameters": net.n_parameters,
+        "seconds": net.seconds,
+    }
+    meta.update(extra or {})
+    (directory / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    return directory / f"{stem}.pt"
+
+
+def load_net(pt_path: Path, horizon: int) -> tuple[TrainedNet, dict]:
+    """Carga una red guardada con :func:`save_net` sin reentrenar."""
+    meta = json.loads(pt_path.with_suffix(".json").read_text(encoding="utf-8"))
+    model = build_model(meta["arch"], meta["static_dim"], horizon, meta["params"])
+    model.load_state_dict(torch.load(pt_path, map_location="cpu", weights_only=True))
+    model.eval()
+    net = TrainedNet(
+        arch=meta["arch"],
+        model=model,
+        standardizer=Standardizer.from_state(meta["standardizer"]),
+        params=meta["params"],
+        seed=meta["seed"],
+        history=meta["history"],
+        best_epoch=meta["best_epoch"],
+        epochs_run=meta["epochs_run"],
+        n_parameters=meta["n_parameters"],
+        seconds=meta["seconds"],
+    )
+    return net, meta

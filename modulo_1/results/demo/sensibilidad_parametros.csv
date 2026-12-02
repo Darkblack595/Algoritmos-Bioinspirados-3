@@ -1,0 +1,15 @@
+parametro,cambio,flota,conductores,delta_flota,delta_conductores,flota_base,conductores_base
+capacidad_vehiculo,-0.1,853,1745,83,174,770,1571
+capacidad_vehiculo,0.1,699,1428,-71,-143,770,1571
+ocupacion_objetivo,-0.1,853,1745,83,174,770,1571
+ocupacion_objetivo,0.1,699,1428,-71,-143,770,1571
+horas_operacion_dia,-0.1,853,1571,83,0,770,1571
+horas_operacion_dia,0.1,700,1571,-70,0,770,1571
+duracion_viaje_h,-0.1,701,1414,-69,-157,770,1571
+duracion_viaje_h,0.1,838,1729,68,158,770,1571
+reserva_flota,-0.1,764,1571,-6,0,770,1571
+reserva_flota,0.1,777,1571,7,0,770,1571
+ausentismo,-0.1,770,1563,0,-8,770,1571
+ausentismo,0.1,770,1580,0,9,770,1571
+horas_semana_max,-0.1,770,1746,0,175,770,1571
+horas_semana_max,0.1,770,1434,0,-137,770,1571

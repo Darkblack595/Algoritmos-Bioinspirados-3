@@ -1,0 +1,4 @@
+temporada,base,modelo,vehiculos_temporada,vehiculos_semana_normal,vehiculos_adicionales,conductores_temporada,conductores_semana_normal,conductores_adicionales,semanas_normales_usadas
+"Semana Santa 2025 (13-20 abr, en prueba)",Plan con P90,ridge,628,510.0,118.0,1239,993.5,245.5,18
+"Semana Santa 2025 (13-20 abr, en prueba)",Demanda real,ridge,849,509.5,339.5,1340,899.0,441.0,18
+"Fin de año 2025 (19-30 dic, pronóstico)",Plan con P90,ridge,780,648.0,132.0,1579,1253.0,326.0,1

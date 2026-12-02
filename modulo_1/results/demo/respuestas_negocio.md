@@ -1,64 +1,113 @@
 # Módulo 1: resultados y respuestas de negocio
 
-Pronóstico diario de pasajeros por ruta con evaluación de origen rodante a 30 días. Entrenamiento 2022-2023, validación enero-marzo de 2025 y prueba abril-noviembre de 2025.
+Generado automáticamente por `run_business.py` a partir de los resultados guardados.
+La selección de modelos usa el MASE de **validación** (enero-marzo de 2025); la prueba
+(abril-noviembre de 2025) solo se usa para reportar.
 
-## Modelo recomendado
+- Mejor red neuronal (validación): **MLP**
+- Mejor modelo de referencia (validación): **Naive semanal**
+- Modelo usado para dimensionar: **MLP**
 
-El mejor modelo por MASE en prueba es **Ridge**, con MAE de 772 pasajeros/día, RMSE de 1403, MASE de 1.318 y cobertura del P90 de 71.1%.
+## Métricas globales
 
-### Métricas en prueba
+| model | split | mae | rmse | mase | sesgo | cobertura_90 | pinball_90 |
+|---|---|---|---|---|---|---|---|
+| Ridge | test | 531.430 | 847.194 | 0.893 | -401.903 | 0.428 | 275.693 |
+| MLP | test | 622.780 | 1,015.147 | 1.028 | -540.369 | 0.644 | 204.029 |
+| Naive semanal | test | 631.578 | 1,142.165 | 1.076 | -355.900 | 0.589 | 342.348 |
+| MLP | validation | 315.603 | 441.031 | 0.533 | -143.309 | 0.900 | 56.993 |
+| Naive semanal | validation | 363.267 | 464.469 | 0.617 | 132.867 | 0.900 | 70.287 |
+| Ridge | validation | 409.562 | 522.840 | 0.684 | -35.127 | 0.900 | 55.320 |
 
-| Modelo | MAE | RMSE | MASE | Cobertura P90 | Pinball P90 |
-|---|---|---|---|---|---|
-| Ridge | 772.2 | 1403.4 | 1.318 | 0.711 | 372.7 |
-| MLP | 821.0 | 1446.7 | 1.409 | 0.811 | 338.7 |
-| Naive semanal | 884.9 | 1510.6 | 1.523 | 0.678 | 463.2 |
-| Naive anual | 1379.7 | 1991.3 | 2.345 | 0.667 | 498.7 |
+### MASE por tramo del horizonte (prueba)
 
-### Métricas en validación
+| model | 1-7 | 8-14 | 15-30 |
+|---|---|---|---|
+| MLP | 0.695 | 0.880 | 1.238 |
+| Naive semanal | 0.530 | 1.298 | 1.218 |
+| Ridge | 0.578 | 0.894 | 1.029 |
 
-| Modelo | MAE | RMSE | MASE | Cobertura P90 | Pinball P90 |
-|---|---|---|---|---|---|
-| Ridge | 617.7 | 1010.7 | 1.037 | 0.900 | 186.9 |
-| MLP | 641.4 | 1080.3 | 1.069 | 0.900 | 181.3 |
-| Naive anual | 687.0 | 982.4 | 1.150 | 0.900 | 152.9 |
-| Naive semanal | 832.9 | 1338.4 | 1.512 | 0.900 | 171.4 |
+### Variabilidad entre semillas (cada semilla por separado)
 
-## Dimensionamiento de flota y conductores
+| model | split | semillas | mase_media | mase_std | mase_mejor | mase_peor | mae_media | mae_std | cobertura_90_media |
+|---|---|---|---|---|---|---|---|---|---|
+| MLP | test | 1 | 1.028 | 0.000 | 1.028 | 1.028 | 622.780 | 0.000 | 0.644 |
+| MLP | validation | 1 | 0.533 | 0.000 | 0.533 | 0.533 | 315.603 | 0.000 | 0.900 |
 
-Con capacidad de 40 pasajeros, factor de ocupación objetivo de 85% y una reserva de 10%, se requieren **145 vehículos** y **196 conductores** para las 3 rutas evaluadas.
+### Complejidad y costo de cómputo de la evaluación
 
-| Ruta | P90 pico | Vehículos pico | Flota con reserva | Conductores |
-|---|---:|---:|---:|---:|
-| 11001->15759 | 8471 | 53 | 59 | 80 |
-| 11001->25307 | 8209 | 52 | 58 | 78 |
-| 11001->41001 | 3866 | 25 | 28 | 38 |
+| model | parametros_entrenables | ajustes | segundos_totales | segundos_por_ajuste |
+|---|---|---|---|---|
+| MLP | 59580 | 3 | 4.06 | 1.35 |
+| Naive semanal | 0 | 3 | 0.00 | 0.00 |
+| Ridge | 3780 | 3 | 1.41 | 0.47 |
 
-## Respuestas a las preguntas de negocio
+## P1. Dimensionamiento de flota (1-30 de diciembre de 2025)
 
-### 1. ¿Dónde se concentra la demanda?
+Fórmulas (todos los parámetros están en `config.json`, sección `operacion`):
 
-Las rutas con mayor demanda media en prueba son `11001->41001` (1516 pasajeros/día), `11001->25307` (3105 pasajeros/día), `11001->15759` (4162 pasajeros/día). La demanda mensual promedio se movió entre 2928 y 2928 pasajeros/día por ruta, con los picos asociados a Semana Santa y temporada de mitad de año.
+- Despachos por sentido: `D = ceil(ŷ_P90 / (C · ρ))`, con C = 40 sillas y ρ = 0.85.
+- Tiempo de ciclo: `T_c = 2 · (T_viaje + T_alistamiento)`; vueltas por vehículo y día: `k = H_op / T_c` con H_op = 18 h.
+- Vehículos en operación: `V = ceil(max(D_ida, D_regreso) / k)` (ida y regreso comparten vehículos).
+- Flota: `F = ceil(max_t V_t · (1 + reserva))`, reserva = 10%.
 
-### 2. ¿Cuántos vehículos y conductores se necesitan?
+| par | ruta | ciclo_h | demanda_pico_ida | demanda_pico_regreso | despachos_pico | vehiculos_operacion_pico | flota_con_reserva | conductores_nomina |
+|---|---|---|---|---|---|---|---|---|
+| 11001-15759 | Bogotá, D.C. → Sogamoso (Boyacá) | 9.0 | 7,283.1 | 5,410.5 | 215 | 108 | 119 | 238 |
+| 11001-25307 | Bogotá, D.C. → Girardot (Cundinamarca) | 7.0 | 9,248.3 | 5,828.8 | 273 | 107 | 118 | 178 |
+| 11001-41001 | Bogotá, D.C. → Neiva (Huila) | 13.0 | 4,304.2 | 4,997.5 | 147 | 107 | 118 | 254 |
+| 11001-50001 | Bogotá, D.C. → Villavicencio (Meta) | 7.0 | 2,493.5 | 5,054.9 | 149 | 58 | 64 | 105 |
+| 11001-73001 | Bogotá, D.C. → Ibagué (Tolima) | 10.0 | 5,204.8 | 5,748.0 | 170 | 95 | 105 | 222 |
+| 11001-76001 | Bogotá, D.C. → Cali (Valle del Cauca) | 22.0 | 6,155.7 | 5,811.8 | 182 | 223 | 246 | 574 |
 
-El dimensionamiento usa el P90 del pronóstico, no la media: así se cubre el 90% de los días con demanda alta. La flota incluye una reserva y los conductores cubren turnos, descansos y ausentismo. El detalle por ruta está en la tabla anterior y en `results/dimensionamiento_flota.csv`.
+**Total: 770 vehículos y 1571 conductores.**
 
-### 3. ¿Qué tan confiable es el P90?
+Si la demanda real difiere del pronóstico:
 
-La cobertura empírica del P90 en prueba va de 66.7% a 81.1%. Una cobertura menor al 90% indica subestimación del cuantil y riesgo de quedarse corto en flota; una cobertura mayor indica un P90 conservador y sobrecosto. El intervalo se calibra con los residuales de validación para los modelos de referencia y se aprende con pérdida pinball en las redes.
+| variacion_demanda | flota | conductores |
+|---|---|---|
+| -10% | 693 | 1413 |
+| +0% | 770 | 1571 |
+| +10% | 844 | 1727 |
 
-### 4. ¿Cómo cambia la operación entre temporada alta y baja?
+El parámetro que más mueve la flota es **capacidad_vehiculo**: al cambiarlo -10% la flota cambia en +83 vehículos (ver `sensibilidad_flota.png`).
 
-El mes de prueba con mayor demanda media fue 2025-04 con 2928 pasajeros/día, y el de menor demanda fue 2025-04 con 2928. La diferencia justifica ajustar la flota por temporada en lugar de dimensionar con el promedio anual.
+## P2. Conductores
 
-### 5. ¿Qué modelo conviene usar?
+Norma: Código Sustantivo del Trabajo, art. 161, modificado por el art. 2 de la Ley 2101 de 2021 (42 horas semanales desde el 15 de julio de 2026; jornada flexible de 4 a 9 horas diarias en máximo 6 días con un día de descanso). Texto oficial: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506
 
-Se recomienda **Ridge** porque obtiene el menor MASE (1.318) y un MAE competitivo. Frente al naive semanal, el MASE mejora 13.5%. Para producción conviene reentrenar con ventana móvil y monitorear la cobertura del P90.
+- Horas de conducción del día: `H_t = (D_ida + D_regreso) · T_viaje`.
+- Conductores en nómina: `N = ceil( max( max_semana ΣH_t / 42 , max_t H_t / 9 · 7 / 6 ) / (1 − 0.05) )`.
+- El primer término respeta el tope semanal; el segundo, el tope diario con un día de descanso.
+
+## P3. Valor del pronóstico (periodo de prueba)
+
+| modelo | base | pasajeros_sin_atender | pct_sin_atender | vehiculos_dia_sobrantes | vehiculos_dia_faltantes | flota_planeada | costo_total_cop |
+|---|---|---|---|---|---|---|---|
+| MLP | Puntual | 54,392.000 | 0.111 | 123.000 | 1,504.000 | 178 | 3,374,220,000.000 |
+| MLP | P90 | 13,626.000 | 0.028 | 1,125.000 | 462.000 | 230 | 1,830,060,000.000 |
+| Naive semanal | Puntual | 54,937.000 | 0.112 | 376.000 | 1,323.000 | 159 | 3,634,620,000.000 |
+| Naive semanal | P90 | 39,955.000 | 0.082 | 948.000 | 869.000 | 177 | 3,250,500,000.000 |
+
+Opción de menor costo según la razón r = costo de un pasajero sin atender / costo de un vehículo-día sobrante:
+
+| razon_costo | opcion |
+|---|---|
+| 0.010 | mlp · Puntual |
+| 0.020 | mlp · Puntual |
+| 0.050 | mlp · P90 |
+| 0.100 | mlp · P90 |
+| 0.200 | mlp · P90 |
+| 0.500 | mlp · P90 |
+| 1.000 | mlp · P90 |
+
+Con los costos ilustrativos de `config.json` (r = 0.067) la opción más barata es **mlp · P90**.
 
 ## Limitaciones
 
-- 2024 no tiene registros utilizables, por lo que el entrenamiento usa 2022-2023 y la evaluación 2025. El modelo no aprende la transición entre ambos años.
-- Diciembre de 2025 se excluyó por cobertura incompleta. La temporada de fin de año no se evalúa.
-- Las rutas se eligieron por volumen en enero de 2025, antes de mirar resultados, para evitar sesgo de selección.
-- El dimensionamiento supone flota dedicada por ruta y no comparte vehículos entre sentidos ni rutas.
+- Los datos registran a quien aborda en la terminal de origen, no a quien sube en la vía: la demanda real de la ruta es mayor.
+- Ida y regreso son series distintas; el dimensionamiento las combina por par y el sentido más cargado define la flota.
+- La demanda observada está censurada por la oferta: si no hubo sillas, el pasajero no aparece. Los picos reales pueden ser mayores.
+- 2024 no tiene datos: los modelos no ven la transición 2023-2025 y la demanda de 2025 es mayor (hipótesis H6b), lo que produce sesgo negativo.
+- Diciembre de 2025 no está en los datos, así que el pronóstico de fin de año no se puede validar todavía.
+- Los costos y los tiempos de viaje son supuestos ilustrativos documentados en `config.json`.

@@ -1,0 +1,9 @@
+codigo,hipotesis,medida,grupo_a,grupo_b,p_valor,resultado,nota
+H1,La demanda cambia según el día de la semana,Índice medio del día más alto (viernes) vs. el más bajo (miércoles); Kruskal-Wallis,1.138,0.861,0.0,Confirmada,
+H2a,En los puentes sube la salida de Bogotá el viernes,Índice viernes de puente vs. viernes normal (salida de Bogotá),1.722,1.143,7.095762084870436e-62,Confirmada,
+H2b,En los puentes sube el regreso a Bogotá el lunes festivo,Índice lunes festivo vs. lunes normal (llegada a Bogotá),1.708,1.033,1.8603882842702404e-60,Confirmada,
+H3,Las vacaciones escolares de mitad de año aumentan la demanda,Índice 15-jun a 15-jul vs. mayo y agosto,1.272,0.906,1.2628645306344596e-159,Confirmada,
+H4,La Semana Santa aumenta la demanda,Índice en Semana Santa vs. las dos semanas anteriores,1.295,0.924,2.417511672238361e-28,Confirmada,
+H5,La temporada de fin de año aumenta la demanda,Índice 15-dic a 15-ene vs. noviembre,1.355,0.997,5.414581415719221e-81,Confirmada,Solo con 2022-2023 y enero de 2025: diciembre de 2025 está excluido.
+H6,La demanda siguió recuperándose después de la pandemia (2023 > 2022),Media diaria por ruta y mes: 2023 vs. 2022 (Wilcoxon pareado),2445.213,2394.109,0.9149809571173866,No confirmada,Crecimiento medio año contra año: +3.4%
+H6b,El nivel de 2025 es distinto al de 2023,"Media diaria por ruta y mes: 2025 vs. 2023 (Wilcoxon pareado, dos colas)",2819.441,2400.232,3.9550971206068956e-15,Confirmada,Cambio medio: +21.4%. Explica por qué los modelos entrenados en 2022-2023 tienen sesgo en 2025.

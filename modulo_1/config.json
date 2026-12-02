@@ -1,5 +1,7 @@
 {
   "seed": 2026,
+  "torch_threads": 1,
+  "workers": 1,
   "dataset": {
     "id": "eh75-8ah6",
     "name": "Operación de pasajeros y despacho de vehículos en la modalidad de transporte de pasajeros por carretera",
@@ -8,6 +10,22 @@
     "attribution": "Superintendencia de Transporte - SUPERTRANSPORTE",
     "license": "CC BY-SA 4.0"
   },
+  "divipola": {
+    "fuente": "DANE, Codificación de la División Político-Administrativa de Colombia (DIVIPOLA). https://geoportal.dane.gov.co/geovisores/territorio/consulta-divipola-division-politico-administrativa-de-colombia/",
+    "municipios": {
+      "11001": "Bogotá, D.C.",
+      "15759": "Sogamoso (Boyacá)",
+      "25307": "Girardot (Cundinamarca)",
+      "41001": "Neiva (Huila)",
+      "50001": "Villavicencio (Meta)",
+      "73001": "Ibagué (Tolima)",
+      "76001": "Cali (Valle del Cauca)"
+    }
+  },
+  "calendario": {
+    "fuente_festivos": "Ley 51 de 1983 (Ley Emiliani), traslado de festivos al lunes; fechas generadas con la librería holidays y guardadas en data/processed/modulo_1/calendar.csv",
+    "fuente_semana_santa": "Fecha de Pascua calculada con dateutil.easter (algoritmo gregoriano)"
+  },
   "raw_data_dir": "data/raw/modulo_1",
   "processed_data_dir": "data/processed/modulo_1",
   "results_dir": "modulo_1/results",
@@ -15,7 +33,17 @@
   "models_dir": "modulo_1/models",
   "target": "pasajeros",
   "horizon": 30,
-  "quantiles": [0.5, 0.9],
+  "history_days": 28,
+  "anomalias": {
+    "activar": true,
+    "umbral": 0.25,
+    "ventana": 28,
+    "criterio": "pasajeros < umbral × mediana de los 28 días observados anteriores; imputación: media del mismo día de la semana en las 4 semanas previas"
+  },
+  "quantiles": [
+    0.5,
+    0.9
+  ],
   "route_selection": {
     "reference_start": "2025-01-01",
     "reference_end": "2025-02-01",
@@ -36,8 +64,14 @@
     "sleep_seconds": 1.0
   },
   "excluded_periods": [
-    ["2024-01-01", "2024-12-31"],
-    ["2025-12-01", "2025-12-31"]
+    [
+      "2024-01-01",
+      "2024-12-31"
+    ],
+    [
+      "2025-12-01",
+      "2025-12-31"
+    ]
   ],
   "split": {
     "train_start": "2022-01-01",
@@ -49,7 +83,6 @@
   },
   "evaluation": {
     "step_days": 30,
-    "ridge_alpha": 1.0,
     "medium_routes": 12,
     "models": [
       "naive_semanal",
@@ -60,15 +93,114 @@
       "lstm"
     ]
   },
+  "baselines": {
+    "ridge_alpha": 1.0,
+    "ar_lags": 21
+  },
   "neural": {
-    "window": 28,
-    "hidden": 64,
-    "epochs": 15,
-    "batch_size": 256,
-    "learning_rate": 0.002,
-    "weight_decay": 0.0001,
-    "patience": 4,
-    "quantile_weight": 0.5
+    "use_search_results": true,
+    "max_epochs": 60,
+    "patience": 6,
+    "quantile_weight": 0.5,
+    "validation_fraction": 0.15,
+    "mlp": {
+      "seq_window": 28,
+      "hidden": 64,
+      "layers": 2,
+      "dropout": 0.1,
+      "learning_rate": 0.002,
+      "weight_decay": 0.0001,
+      "batch_size": 256
+    },
+    "lstm": {
+      "seq_window": 28,
+      "hidden": 64,
+      "layers": 1,
+      "dropout": 0.1,
+      "learning_rate": 0.002,
+      "weight_decay": 0.0001,
+      "batch_size": 256
+    }
+  },
+  "search": {
+    "method": "random",
+    "seed": 2026,
+    "trials_per_family": 20,
+    "seeds_per_trial": 1,
+    "inner_origins": [
+      "2023-09-02",
+      "2023-10-02",
+      "2023-11-01",
+      "2023-12-01"
+    ],
+    "space": {
+      "seq_window": [
+        7,
+        14,
+        21,
+        28
+      ],
+      "hidden": [
+        16,
+        32,
+        64,
+        128
+      ],
+      "layers": [
+        1,
+        2,
+        3
+      ],
+      "dropout": [
+        0.0,
+        0.1,
+        0.3
+      ],
+      "learning_rate": [
+        0.0005,
+        0.001,
+        0.002,
+        0.005
+      ],
+      "weight_decay": [
+        0.0,
+        0.0001,
+        0.001
+      ],
+      "batch_size": [
+        128,
+        256,
+        512
+      ]
+    },
+    "ridge_alpha": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "ar_lags": [
+      7,
+      14,
+      21,
+      28
+    ],
+    "space_overrides": {
+      "lstm": {
+        "hidden": [
+          16,
+          32,
+          64
+        ],
+        "layers": [
+          1,
+          2
+        ]
+      }
+    },
+    "nota_presupuesto": "El LSTM se limita a 16-64 unidades y 1-2 capas: en CPU, una configuración de 128 unidades y 3 capas tardaba más de 15 minutos por búsqueda."
   },
   "seeds": {
     "demo": 1,
@@ -77,17 +209,83 @@
   },
   "demo": {
     "routes": 3,
-    "window_limit": 4,
-    "models": ["naive_semanal", "naive_anual", "ridge", "mlp"]
+    "window_limit": 3,
+    "models": [
+      "naive_semanal",
+      "ridge",
+      "mlp"
+    ],
+    "max_epochs": 10
   },
-  "sizing": {
-    "vehicle_capacity": 40,
-    "target_load_factor": 0.85,
-    "trips_per_vehicle_per_day": 4,
-    "reserve_fleet_fraction": 0.10,
-    "drivers_per_vehicle": 1.15,
-    "operating_days_per_week": 7,
-    "driver_days_off_per_week": 1,
-    "sensitivity_trips": [2, 4, 6]
+  "future": {
+    "seeds": 30,
+    "models": [
+      "ridge",
+      "mlp",
+      "lstm"
+    ]
+  },
+  "operacion": {
+    "fuente_parametros": "Supuestos del equipo. La capacidad corresponde a un bus intermunicipal típico; las duraciones son tiempos aproximados de recorrido por carretera y deben contrastarse con los horarios publicados por la Terminal de Transporte de Bogotá.",
+    "capacidad_vehiculo": 40,
+    "ocupacion_objetivo": 0.85,
+    "horas_operacion_dia": 18,
+    "reserva_flota": 0.1,
+    "ausentismo": 0.05,
+    "rutas": {
+      "11001-15759": {
+        "duracion_viaje_h": 4.0,
+        "alistamiento_h": 0.5
+      },
+      "11001-25307": {
+        "duracion_viaje_h": 3.0,
+        "alistamiento_h": 0.5
+      },
+      "11001-41001": {
+        "duracion_viaje_h": 6.0,
+        "alistamiento_h": 0.5
+      },
+      "11001-50001": {
+        "duracion_viaje_h": 3.0,
+        "alistamiento_h": 0.5
+      },
+      "11001-73001": {
+        "duracion_viaje_h": 4.5,
+        "alistamiento_h": 0.5
+      },
+      "11001-76001": {
+        "duracion_viaje_h": 10.0,
+        "alistamiento_h": 1.0
+      }
+    },
+    "jornada": {
+      "horas_semana_max": 42,
+      "horas_dia_max": 9,
+      "dias_trabajo_semana": 6,
+      "fuente": "Código Sustantivo del Trabajo, art. 161, modificado por el art. 2 de la Ley 2101 de 2021 (42 horas semanales desde el 15 de julio de 2026; jornada flexible de 4 a 9 horas diarias en máximo 6 días con un día de descanso). Texto oficial: https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=166506"
+    },
+    "costos": {
+      "fuente": "Valores ilustrativos en pesos colombianos para comparar escenarios; no son costos reales de una empresa.",
+      "pasajero_no_atendido": 60000,
+      "vehiculo_dia_sobrante": 900000,
+      "ratios_corto_sobra": [
+        0.01,
+        0.02,
+        0.05,
+        0.1,
+        0.2,
+        0.5,
+        1.0
+      ],
+      "propio_costo_fijo_anual": 180000000,
+      "propio_costo_operacion_dia": 700000,
+      "arrendado_costo_dia": 1800000
+    },
+    "sensibilidad_demanda": [
+      -0.1,
+      0.0,
+      0.1
+    ],
+    "sensibilidad_parametros": 0.1
   }
 }

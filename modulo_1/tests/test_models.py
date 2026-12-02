@@ -12,7 +12,8 @@ from modulo_1.src.features import (
     window_split,
 )
 from modulo_1.src.models_nn import MLPForecaster, RNNForecaster
-from modulo_1.src.sizing import size_fleet
+from modulo_1.src.data_analysis import apply_override
+from modulo_1.src.sizing import drivers_needed, size_forecast, size_pair
 
 
 def make_frame(dates: pd.DatetimeIndex, values: np.ndarray) -> pd.DataFrame:
@@ -55,6 +56,7 @@ class TestWindows(unittest.TestCase):
     def test_count_and_split(self):
         config = {
             "horizon": 30,
+            "history_days": 28,
             "evaluation": {"step_days": 30},
             "split": {
                 "validation_start": "2025-01-01",
@@ -64,10 +66,13 @@ class TestWindows(unittest.TestCase):
             },
         }
         windows = build_windows(config)
-        self.assertEqual(len(windows), 11)
-        self.assertEqual(windows[0]["split"], "validation")
-        self.assertEqual(windows[-1]["split"], "test")
-        self.assertEqual(windows[0]["dates"][0], pd.Timestamp("2025-01-01"))
+        splits = [w["split"] for w in windows]
+        self.assertEqual(splits.count("validation"), 2)
+        self.assertEqual(splits.count("test"), 8)
+        self.assertNotIn("mixed", splits)
+        # El primer origen deja 28 días observados de 2025 como historia.
+        self.assertEqual(windows[0]["origin"], pd.Timestamp("2025-01-28"))
+        self.assertEqual(windows[2]["dates"][0], pd.Timestamp("2025-04-01"))
         self.assertEqual(windows[-1]["dates"][-1], pd.Timestamp("2025-11-26"))
 
     def test_mixed_window(self):
@@ -128,6 +133,18 @@ class TestTrainingSamples(unittest.TestCase):
             self.assertTrue(np.all(gaps == np.timedelta64(1, "D")))
 
 
+class TestNoLeakage(unittest.TestCase):
+    def test_targets_end_before_reference(self):
+        dates = pd.date_range("2022-01-01", "2022-12-31")
+        series = make_series(dates, np.linspace(100, 300, len(dates)))
+        reference = pd.Timestamp("2022-09-30")
+        samples = series.training_samples(reference, horizon=30, window=28)
+        self.assertGreater(len(samples), 0)
+        last_target = max(pd.Timestamp(s["target_dates"][-1]) for s in samples)
+        self.assertLessEqual(last_target, reference)
+        self.assertEqual(last_target, reference)
+
+
 class TestNeuralShapes(unittest.TestCase):
     def test_mlp_outputs(self):
         model = MLPForecaster(input_dim=13, horizon=30, hidden=8)
@@ -180,34 +197,74 @@ class TestCalibration(unittest.TestCase):
         self.assertAlmostEqual(coverage, 0.9, places=2)
 
 
+def _operation(**changes):
+    op = {
+        "capacidad_vehiculo": 40,
+        "ocupacion_objetivo": 1.0,
+        "horas_operacion_dia": 20,
+        "reserva_flota": 0.0,
+        "ausentismo": 0.0,
+        "rutas": {"11001-76001": {"duracion_viaje_h": 4.0, "alistamiento_h": 1.0}},
+        "jornada": {"horas_semana_max": 42, "horas_dia_max": 9, "dias_trabajo_semana": 6},
+    }
+    op.update(changes)
+    return op
+
+
 class TestSizing(unittest.TestCase):
-    def test_fleet_math(self):
-        config = {
-            "sizing": {
-                "vehicle_capacity": 40,
-                "target_load_factor": 1.0,
-                "trips_per_vehicle_per_day": 4,
-                "reserve_fleet_fraction": 0.0,
-                "drivers_per_vehicle": 1.0,
-                "operating_days_per_week": 7,
-                "driver_days_off_per_week": 0,
-            }
-        }
-        forecasts = pd.DataFrame(
-            {
-                "route_id": ["r1", "r1"],
-                "split": ["test", "test"],
-                "origin": [pd.Timestamp("2025-04-30")] * 2,
-                "fecha": [pd.Timestamp("2025-05-01"), pd.Timestamp("2025-05-02")],
-                "q90": [160.0, 1600.0],
-            }
+    def test_pair_shares_vehicles(self):
+        # Ciclo = 2 * (4 + 1) = 10 h; 20 h de operación -> 2 vueltas por vehículo.
+        daily = pd.DataFrame(
+            {"fecha": [pd.Timestamp("2025-12-01")], "demanda_ida": [400.0], "demanda_regreso": [160.0]}
         )
-        sizing = size_fleet(forecasts, config)
-        row = sizing.iloc[0]
-        self.assertEqual(row["despachos_pico"], 40)
-        self.assertEqual(row["vehiculos_pico"], 10)
-        self.assertEqual(row["flota_con_reserva"], 10)
-        self.assertEqual(row["conductores"], 10)
+        table = size_pair(daily, "11001-76001", _operation())
+        row = table.iloc[0]
+        self.assertEqual(row["despachos_ida"], 10)
+        self.assertEqual(row["despachos_regreso"], 4)
+        # El sentido más cargado manda: 10 despachos / 2 vueltas = 5 vehículos.
+        self.assertEqual(row["vehiculos_operacion"], 5)
+        # (10 + 4) despachos * 4 h = 56 horas de conducción.
+        self.assertEqual(row["horas_conduccion"], 56)
+
+    def test_drivers_respect_daily_and_weekly_limits(self):
+        dates = pd.date_range("2025-12-01", periods=7)
+        table = pd.DataFrame({"fecha": dates, "horas_conduccion": [90.0] * 7})
+        # Semana: 630 h / 42 = 15; día: 90 / 9 * 7 / 6 = 11.67 -> manda la semana.
+        self.assertEqual(drivers_needed(table, _operation()), 15)
+        self.assertEqual(drivers_needed(table, _operation(ausentismo=0.25)), 20)
+
+    def test_size_forecast_with_both_directions(self):
+        rows = []
+        for route_id, value in (("11001->76001", 400.0), ("76001->11001", 160.0)):
+            rows.append({"route_id": route_id, "fecha": pd.Timestamp("2025-12-01"), "q90": value})
+        _, summary = size_forecast(pd.DataFrame(rows), "q90", _operation(), {"divipola": {}})
+        self.assertEqual(int(summary["flota_con_reserva"].iloc[0]), 5)
+
+
+class TestAnomalies(unittest.TestCase):
+    def test_zero_day_is_flagged_and_imputed(self):
+        from modulo_1.src.features import treat_anomalies
+
+        dates = pd.date_range("2025-01-01", periods=40)
+        values = np.full(40, 1000.0)
+        values[35] = 5.0
+        frame = make_frame(dates, values)
+        treated = treat_anomalies(frame, {"anomalias": {"umbral": 0.25, "ventana": 28}})
+        self.assertTrue(bool(treated.loc[35, "anomalo"]))
+        self.assertEqual(int(treated["anomalo"].sum()), 1)
+        self.assertAlmostEqual(treated.loc[35, "pasajeros"], 1000.0)
+        self.assertEqual(treated.loc[35, "pasajeros_original"], 5.0)
+
+
+class TestOverrides(unittest.TestCase):
+    def test_set_nested_value(self):
+        config = {"neural": {"mlp": {"hidden": 64}}}
+        apply_override(config, "neural.mlp.hidden=128")
+        self.assertEqual(config["neural"]["mlp"]["hidden"], 128)
+
+    def test_unknown_key_fails(self):
+        with self.assertRaises(KeyError):
+            apply_override({"neural": {}}, "neural.mlpp.hidden=3")
 
 
 if __name__ == "__main__":

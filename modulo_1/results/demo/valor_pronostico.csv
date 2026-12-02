@@ -1,0 +1,5 @@
+pasajeros_sin_atender,pct_sin_atender,vehiculos_dia_sobrantes,vehiculos_dia_faltantes,vehiculos_dia_planeados,flota_planeada,rol,modelo,base,costo_total_cop
+54392.0,0.11137594089654439,123.0,1504.0,5911.0,178,mejor_red,mlp,Puntual,3374220000.0
+13626.0,0.027901319507580413,1125.0,462.0,7955.0,230,mejor_red,mlp,P90,1830060000.0
+54937.0,0.1124919117707284,376.0,1323.0,6345.0,159,mejor_referencia,naive_semanal,Puntual,3634620000.0
+39955.0,0.08181397482205896,948.0,869.0,7371.0,177,mejor_referencia,naive_semanal,P90,3250500000.0

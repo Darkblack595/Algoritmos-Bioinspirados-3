@@ -1,0 +1,113 @@
+{
+  "origin": "2025-11-30",
+  "route_ids": [
+    "11001->15759",
+    "11001->25307",
+    "11001->41001",
+    "11001->50001",
+    "11001->73001",
+    "11001->76001",
+    "15759->11001",
+    "25307->11001",
+    "41001->11001",
+    "50001->11001",
+    "73001->11001",
+    "76001->11001"
+  ],
+  "history_days": 28,
+  "horizon": 30,
+  "models": {
+    "ridge": {
+      "files": [
+        "ridge/ridge.json"
+      ],
+      "alpha": 10.0
+    },
+    "mlp": {
+      "files": [
+        "mlp/mlp_seed00.pt",
+        "mlp/mlp_seed01.pt",
+        "mlp/mlp_seed02.pt",
+        "mlp/mlp_seed03.pt",
+        "mlp/mlp_seed04.pt",
+        "mlp/mlp_seed05.pt",
+        "mlp/mlp_seed06.pt",
+        "mlp/mlp_seed07.pt",
+        "mlp/mlp_seed08.pt",
+        "mlp/mlp_seed09.pt",
+        "mlp/mlp_seed10.pt",
+        "mlp/mlp_seed11.pt",
+        "mlp/mlp_seed12.pt",
+        "mlp/mlp_seed13.pt",
+        "mlp/mlp_seed14.pt",
+        "mlp/mlp_seed15.pt",
+        "mlp/mlp_seed16.pt",
+        "mlp/mlp_seed17.pt",
+        "mlp/mlp_seed18.pt",
+        "mlp/mlp_seed19.pt",
+        "mlp/mlp_seed20.pt",
+        "mlp/mlp_seed21.pt",
+        "mlp/mlp_seed22.pt",
+        "mlp/mlp_seed23.pt",
+        "mlp/mlp_seed24.pt",
+        "mlp/mlp_seed25.pt",
+        "mlp/mlp_seed26.pt",
+        "mlp/mlp_seed27.pt",
+        "mlp/mlp_seed28.pt",
+        "mlp/mlp_seed29.pt"
+      ],
+      "params": {
+        "seq_window": 28,
+        "hidden": 128,
+        "layers": 3,
+        "dropout": 0.1,
+        "learning_rate": 0.002,
+        "weight_decay": 0.0,
+        "batch_size": 256
+      }
+    },
+    "lstm": {
+      "files": [
+        "lstm/lstm_seed00.pt",
+        "lstm/lstm_seed01.pt",
+        "lstm/lstm_seed02.pt",
+        "lstm/lstm_seed03.pt",
+        "lstm/lstm_seed04.pt",
+        "lstm/lstm_seed05.pt",
+        "lstm/lstm_seed06.pt",
+        "lstm/lstm_seed07.pt",
+        "lstm/lstm_seed08.pt",
+        "lstm/lstm_seed09.pt",
+        "lstm/lstm_seed10.pt",
+        "lstm/lstm_seed11.pt",
+        "lstm/lstm_seed12.pt",
+        "lstm/lstm_seed13.pt",
+        "lstm/lstm_seed14.pt",
+        "lstm/lstm_seed15.pt",
+        "lstm/lstm_seed16.pt",
+        "lstm/lstm_seed17.pt",
+        "lstm/lstm_seed18.pt",
+        "lstm/lstm_seed19.pt",
+        "lstm/lstm_seed20.pt",
+        "lstm/lstm_seed21.pt",
+        "lstm/lstm_seed22.pt",
+        "lstm/lstm_seed23.pt",
+        "lstm/lstm_seed24.pt",
+        "lstm/lstm_seed25.pt",
+        "lstm/lstm_seed26.pt",
+        "lstm/lstm_seed27.pt",
+        "lstm/lstm_seed28.pt",
+        "lstm/lstm_seed29.pt"
+      ],
+      "params": {
+        "seq_window": 7,
+        "hidden": 64,
+        "layers": 1,
+        "dropout": 0.0,
+        "learning_rate": 0.005,
+        "weight_decay": 0.0001,
+        "batch_size": 256
+      }
+    }
+  }
+}
