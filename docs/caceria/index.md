@@ -55,6 +55,24 @@ OSError: [WinError 1455] ... Error loading "...cublas64_13.dll"
 6. **Lección:** al paralelizar, estimar la memoria de CPU y del sistema por proceso, no solo
    la de la GPU.
 
+## Hallazgo 8 · Código (Módulo 2): el umbral de alerta se elegía con el conjunto de prueba
+
+1. **Prompt:** "Haz la parte de las alertas: agrupa las clases en con alerta y sin alerta, calcula las falsas alarmas y las distracciones no detectadas por cada 1000 imágenes con varios umbrales y escoge el umbral según el costo de cada error."
+2. **Respuesta de la IA:** el script que generó (`run_analysis.py`) calculaba la tabla de umbrales con las predicciones de prueba y escogía el umbral de menor costo sobre esa misma tabla: `table = sweep(score_test, ...)` y luego `chosen = best_threshold(table, ratio)`.
+3. **Cómo sospechamos:** al escribir la sección de alertas del reporte, donde decimos que todos los hiperparámetros se escogen con validación. El umbral también es un hiperparámetro, y en el análisis de alertas no se usaba validación en ningún momento.
+4. **Evidencia:** el umbral se ajustaba con las etiquetas de prueba y después se reportaban los errores sobre esas mismas etiquetas, así que las cifras salían optimistas. Con una razón de costos de 5, escogiendo en prueba el umbral habría sido 0,86, con un costo de 131 por cada 1.000 imágenes; escogiéndolo en validación es 0,91 y el costo real en prueba es 141.
+5. **Corrección:** el umbral se escoge con validación y sus errores se reportan en prueba (commit c8ceb89).
+6. **Lección:** todo valor que se ajuste mirando datos, aunque sea un umbral de negocio, se escoge con validación. Antes de reportar hay que revisar qué partición entra en cada decisión.
+
+## Hallazgo 9 · Bibliografía (Módulo 2): una autora con una inicial que no existe
+
+1. **Prompt:** "Lee el artículo del dataset (https://pmc.ncbi.nlm.nih.gov/articles/PMC12019831/), sácame lo importante para el reporte y dame la referencia en APA."
+2. **Respuesta de la IA:** "Afridi, A. S., Kafy, A., Moon, M. N. N., & Shakil, M. S. (2025)".
+3. **Cómo sospechamos:** al juntar nuestras referencias con las de otro integrante, que tenía "Moon, N. N." para la misma autora.
+4. **Evidencia:** en el artículo la autora aparece como "Ms Nazmun Nessa Moon". "Ms" es un tratamiento, como "señora", no un nombre. En los metadatos del DOI (10.1016/j.dib.2025.111529) figura como "Moon, Ms. N. N.", y la IA convirtió "Ms." en la inicial "M.".
+5. **Corrección:** "Moon, N. N." en las referencias del reporte.
+6. **Lección:** comparar los nombres de los autores con el artículo y no solo con los metadatos del DOI; tratamientos como "Ms" o "Dr." no son iniciales.
+
 ## Uso de IA en el Módulo 2
 
 Usamos un asistente de programación (Claude Code) para leer los informes de avance del

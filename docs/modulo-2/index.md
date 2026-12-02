@@ -54,7 +54,7 @@ La Figura 1 muestra la distribución por clase. El desbalance es moderado: la cl
 
 La Figura 2 muestra ejemplos de cada clase. El conjunto no trae metadatos de ángulo de cámara ni de tipo de vehículo, así que esa variabilidad solo puede describirse visualmente. Sí podemos cuantificar la resolución: el 91,1 % de las imágenes (6.629) mide 640×480, con proporciones por clase entre 82,1 % (other_activities) y 96,4 % (texting_phone); el resto son 183 imágenes de 683×384, fotos de celular de 7 a 13 megapíxeles y algunas capturas de pantalla. Hay tanto orientación horizontal como vertical. Esto tiene dos consecuencias para el modelado: redimensionar imágenes 3:4 a una entrada cuadrada las deforma, y, si una resolución (es decir, una cámara) se concentrara en una clase, el modelo podría aprender la cámara en lugar del comportamiento.
 
-> Figura 2: imagen pendiente de anonimización de rostros antes de publicación. La interpretación se conserva a continuación.
+![Figura 2]({{ '/assets/m2/ejemplos_por_clase.png' | relative_url }})
 
 **Figura 2.** Ejemplos aleatorios de cada clase. *Fuente:* elaboración propia a partir de Afridi et al. (2024).
 
@@ -542,11 +542,11 @@ El ajuste fino mejora sobre todo en las imágenes de 640×480, que son el 94 % d
 
 ### 2.11.4 Aciertos y errores con Grad-CAM
 
-> Figura 14: imagen pendiente de anonimización de rostros antes de publicación. La interpretación se conserva a continuación.
+![Figura 14]({{ '/assets/m2/analisis_aciertos.png' | relative_url }})
 
 **Figura 14.** Los 10 aciertos de mayor confianza en prueba, dos por clase, con el mapa Grad-CAM de la clase predicha. *Fuente:* elaboración propia a partir de Afridi et al. (2024).
 
-> Figura 15: imagen pendiente de anonimización de rostros antes de publicación. La interpretación se conserva a continuación.
+![Figura 15]({{ '/assets/m2/analisis_errores.png' | relative_url }})
 
 **Figura 15.** Los 10 errores de mayor confianza en prueba, dos por clase real, con el mapa Grad-CAM de la clase predicha. *Fuente:* elaboración propia a partir de Afridi et al. (2024).
 
