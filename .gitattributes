@@ -2,3 +2,7 @@
 # que los SHA-256 de metadata.json sean los mismos en Windows, Linux y macOS.
 data/processed/modulo_2/**/*.csv text eol=lf
 data/processed/modulo_2/*.json text eol=lf
+
+# Datos procesados del módulo 3: mismo motivo (metadata.json guarda el SHA-256 de los CSV).
+data/processed/modulo_3/*.csv text eol=lf
+data/processed/modulo_3/*.json text eol=lf
