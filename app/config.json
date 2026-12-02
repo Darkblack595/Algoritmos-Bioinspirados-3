@@ -18,7 +18,7 @@
   "conduccion": {
     "modelo_pt": "modulo_2/models/best_model.pt",
     "modelo_json": "modulo_2/models/best_model.json",
-    "umbral_alerta": 0.5
+    "umbral_alerta": 0.9
   },
   "recomendacion": {
     "modelo_json": "modulo_3/models/hybrid_neural.json",
