@@ -39,6 +39,8 @@ Según los autores, los datos se recolectaron en octubre de 2024 en Savar (Dhaka
 
 Los 10 archivos ilegibles (6 de other_activities y 4 de turning, de entre 38 y 50 KB) no pudieron decodificarse como imágenes. Como el total publicado los incluye, el daño viene en el conjunto tal como se distribuye. Los excluimos y los registramos en un archivo del repositorio, de modo que el análisis posterior usa 7.276 imágenes.
 
+**Aumento de datos antes de la publicación.** El artículo no es consistente en este punto. Su sección 3.3 dice que el aumento se aplicó en línea durante el entrenamiento, para no introducir sesgos. Su sección 3.4 dice que se usó para ampliar el conjunto con rotaciones, volteos, acercamientos, cambios de brillo y recortes, y su Tabla 2 muestra ejemplos de imágenes aumentadas (Afridi et al., 2025). Los datos son coherentes con la segunda lectura: el 26,6 % de las imágenes tiene otra con hash perceptual idéntico (Sección 2.3.4), así que el conjunto publicado incluye copias casi idénticas de una misma foto guardadas como archivos distintos. Por eso la partición agrupa los casi duplicados antes de repartir (Sección 2.4).
+
 
 ## 2.3 Análisis descriptivo
 
