@@ -24,17 +24,25 @@ Entrenamiento: 2022–2023; validación: enero–marzo de 2025; prueba: abril–
 
 ## Fundamentación matemática
 
-Sea \(y_{i,t}\) el conteo de pasajeros de la ruta dirigida \(i\) en el día \(t\). Buscamos pronosticar los siguientes 30 días y estimar una cota P90. La escala \(s_i\) es la media observada de entrenamiento; las redes trabajan con conteos escalados. Usamos rezagos 1, 2, 3, 7, 14, 28, medias móviles, calendario y codificación de ruta. Las referencias son naive semanal y anual, Ridge y AR(21). Ridge minimiza
+Sea <span class="math-inline" markdown="0">\(y_{i,t}\)</span> el conteo de pasajeros de la ruta dirigida <span class="math-inline" markdown="0">\(i\)</span> en el día <span class="math-inline" markdown="0">\(t\)</span>. Buscamos pronosticar los siguientes 30 días y estimar una cota P90. La escala <span class="math-inline" markdown="0">\(s_i\)</span> es la media observada de entrenamiento; las redes trabajan con conteos escalados. Usamos rezagos 1, 2, 3, 7, 14, 28, medias móviles, calendario y codificación de ruta. Las referencias son naive semanal y anual, Ridge y AR(21). Ridge minimiza
 
-$$\|Y-XB\|_F^2+\alpha\|B\|_F^2.$$
 
-AR(21) estima \(y_t=c+\sum_{k=1}^{21}\phi_k y_{t-k}+\epsilon_t\). El MLP procesa una ventana de 28 días; la LSTM conserva un estado recurrente. Ambas producen directamente 30 salidas para la media y el cuantil superior. La salida positiva se obtiene con exp para la media y softplus para P90.
 
-La función Poisson se deriva de la verosimilitud \(P(Y=y)=e^{-\lambda}\lambda^y/y!\); al omitir el término constante resulta \(\lambda-y\log\lambda\). En el código se aplica a objetivos escalados: por ello no debe interpretarse literalmente como una verosimilitud de conteos enteros originales. Para P90 se usa pinball:
+<div class="math-display" markdown="0">\[\&#124;Y-XB\&#124;_F^2+\alpha\&#124;B\&#124;_F^2.\]</div>
 
-$$\rho_q(u)=\max(qu,(q-1)u),\quad u=y-\hat y,\quad q=0.9.$$
 
-La pérdida neuronal combina ambos términos, con Adam, clipping de gradientes y parada temprana. El P90 se calibra en validación mediante \(q_{90}=q_{90,raw}+Q_{0.9}(y-q_{90,raw})\), por modelo y ruta.
+
+AR(21) estima <span class="math-inline" markdown="0">\(y_t=c+\sum_{k=1}^{21}\phi_k y_{t-k}+\epsilon_t\)</span>. El MLP procesa una ventana de 28 días; la LSTM conserva un estado recurrente. Ambas producen directamente 30 salidas para la media y el cuantil superior. La salida positiva se obtiene con exp para la media y softplus para P90.
+
+La función Poisson se deriva de la verosimilitud <span class="math-inline" markdown="0">\(P(Y=y)=e^{-\lambda}\lambda^y/y!\)</span>; al omitir el término constante resulta <span class="math-inline" markdown="0">\(\lambda-y\log\lambda\)</span>. En el código se aplica a objetivos escalados: por ello no debe interpretarse literalmente como una verosimilitud de conteos enteros originales. Para P90 se usa pinball:
+
+
+
+<div class="math-display" markdown="0">\[\rho_q(u)=\max(qu,(q-1)u),\quad u=y-\hat y,\quad q=0.9.\]</div>
+
+
+
+La pérdida neuronal combina ambos términos, con Adam, clipping de gradientes y parada temprana. El P90 se calibra en validación mediante <span class="math-inline" markdown="0">\(q_{90}=q_{90,raw}+Q_{0.9}(y-q_{90,raw})\)</span>, por modelo y ruta.
 
 ## Métricas y resultados disponibles
 
@@ -74,9 +82,13 @@ MAE = promedio de errores absolutos; RMSE = raíz del promedio de errores cuadra
 
 ## Decisiones de operación
 
-Con un único modelo (Ridge), capacidad efectiva \(40(0.85)=34\) pasajeros por viaje, cuatro viajes diarios y reserva de 10%, calculamos
+Con un único modelo (Ridge), capacidad efectiva <span class="math-inline" markdown="0">\(40(0.85)=34\)</span> pasajeros por viaje, cuatro viajes diarios y reserva de 10%, calculamos
 
-$$D_{i,t}=\lceil P90_{i,t}/34\rceil,\quad V_{i,t}=\lceil D_{i,t}/4\rceil,\quad F_i=\lceil1.1\max_t V_{i,t}\rceil.$$
+
+
+<div class="math-display" markdown="0">\[D_{i,t}=\lceil P90_{i,t}/34\rceil,\quad V_{i,t}=\lceil D_{i,t}/4\rceil,\quad F_i=\lceil1.1\max_t V_{i,t}\rceil.\]</div>
+
+
 
 Los conductores se calculan multiplicando la flota por los conductores por vehículo y el factor de días de operación sobre días trabajados, redondeando hacia arriba. El reporte comercial disponible obtiene 567 vehículos y 766 conductores. La flota se supone dedicada por ruta; el resultado es sensible a viajes diarios y cobertura del cuantil. Junio de 2025 presenta 3128 pasajeros/día por ruta frente a 2469 en mayo. Ridge obtiene el menor MASE observado, pero la selección por prueba debe tratarse como descriptiva y no como validación independiente de una política de producción.
 
