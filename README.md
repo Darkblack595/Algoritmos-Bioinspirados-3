@@ -22,9 +22,9 @@ Minas · Semestre 2026-02.*
 | --- | --- |
 | Reporte técnico (blog) | <https://darkblack595.github.io/Algoritmos-Bioinspirados-3/> |
 | Repositorio | <https://github.com/Darkblack595/Algoritmos-Bioinspirados-3> |
-| Aplicación web | *por publicar* |
+| Aplicación web | <https://algoritmos-bioinspirados-3.streamlit.app/>|
 | Video promocional | <https://www.youtube.com/watch?v=gf4862ta61A> |
-| Videos de contribución individual | Juan Gaviria: <https://youtu.be/faOdo7qLg3o> · Samuel Cataño: [Google Drive](https://drive.google.com/file/d/14IpCnu9RH73wQYZcUrhEMRwIa9FKUkpK/view?usp=sharing) · Andrés Guerra: <https://youtu.be/kHIq1T9CTfk> · Sergio Ahumada: *por publicar* |
+| Videos de contribución individual | Juan Gaviria: <https://youtu.be/faOdo7qLg3o> · Samuel Cataño: [Google Drive](https://drive.google.com/file/d/14IpCnu9RH73wQYZcUrhEMRwIa9FKUkpK/view?usp=sharing) · Andrés Guerra: <https://youtu.be/kHIq1T9CTfk> · Sergio Ahumada: <https://youtu.be/VxCnTC1cvP0> · Miguel Angel Peña: <https://youtu.be/MdtmaIJUboU> |
 
 ## Estructura
 
