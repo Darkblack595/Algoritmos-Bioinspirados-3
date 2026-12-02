@@ -14,7 +14,6 @@ MEMORIA_MODULO_1.md
 # Bitácora de alucinaciones y notas matemáticas (no versionar)
 ALUCINACIONES_IA.md
 EXPLICACION_MATEMATICA.md
-<<<<<<< Updated upstream
 # Salidas de las corridas de demostración (se regeneran con --demo)
 modulo_2/results/demo/
 # Borrador local del informe técnico (se publica como entrada de blog)
@@ -22,9 +21,7 @@ informe/
 modulo_2/figures/demo/
 modulo_2/results/manual/
 modulo_2/figures/manual/
-=======
 
 # Caché de la evaluación del módulo 1 (se regenera)
 modulo_1/results/cache/
 modulo_1/results/demo/cache/
->>>>>>> Stashed changes
