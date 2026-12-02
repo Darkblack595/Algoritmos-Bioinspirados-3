@@ -25,3 +25,6 @@ modulo_2/figures/manual/
 # Caché de la evaluación del módulo 1 (se regenera)
 modulo_1/results/cache/
 modulo_1/results/demo/cache/
+
+# Modelos de la semilla 100 de la evaluación final: idénticos a *_seleccionada_seed100.pt
+modulo_2/models/*_final_seed*.pt

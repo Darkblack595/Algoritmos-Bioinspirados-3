@@ -151,10 +151,14 @@ Salidas: `results/finetune_busqueda.csv`, `finetune_historial.csv`, `finetune_se
 
 Entrena la configuración seleccionada de cada red (`cnn.selected`, `finetune.selected`)
 con cada semilla y la evalúa una vez en prueba. Cada semilla se guarda al terminar: si la
-corrida se interrumpe, al relanzarla continúa con las que faltan. Salidas:
-`results/final_metricas_semillas.csv`, `final_resumen.csv` (media, desviación, mínimo y
-máximo), `figures/final_f1_semillas.png` y el modelo de la semilla 100
-(`models/<red>_final_seed100.pt`), que usan el análisis y la aplicación.
+corrida se interrumpe, al relanzarla continúa con las que faltan. Cada red escribe sus
+propios archivos, así que las dos pueden correr en paralelo (`--workers 2` limita los
+procesos de carga de cada una). Salidas: `results/final_metricas_semillas_<red>.csv`,
+`final_metricas_por_clase_semillas_<red>.csv`, `final_predicciones_test_<red>.csv`,
+`final_resumen.csv` (media, desviación, mínimo y máximo) y `figures/final_f1_semillas.png`.
+El modelo de la semilla 100 (`models/<red>_final_seed100.pt`) no se versiona: el
+entrenamiento es determinista y sus pesos son idénticos a los de
+`models/<red>_seleccionada_seed100.pt`, que es el que se carga cuando aquél no existe.
 
 ## Análisis del mejor modelo: errores, Grad-CAM y alertas
 
@@ -166,8 +170,8 @@ de casi duplicados) con su mapa Grad-CAM, y política de alertas: «con alerta»
 `alerts.alert_classes`; puntaje = suma de sus probabilidades; para cada umbral, falsas
 alarmas y distracciones no detectadas por cada 1.000 imágenes, con la proporción de prueba
 y con la prevalencia supuesta `alerts.assumed_prevalence`; umbral de menor costo esperado
-según `alerts.cost_ratio` (costo de una omisión / costo de una falsa alarma).
-Salidas con prefijo `analisis_` en `results/` y `figures/`.
+según `alerts.cost_ratio` (costo de una omisión / costo de una falsa alarma), elegido en
+validación y reportado en prueba. Salidas con prefijo `analisis_` en `results/` y `figures/`.
 
 ## Inferencia (aplicación web)
 
@@ -178,6 +182,16 @@ model, cfg = load_model("finetune")                   # modelo guardado, sin ree
 r = predict_image(Image.open("foto.jpg"), model, cfg, threshold=0.5)
 r["class"], r["probabilities"], r["alert"], r["alert_score"], r["gradcam"]
 ```
+
+La aplicación (`app/app.py`) carga una ResNet18 de torchvision desde
+`models/best_model.pt` y `models/best_model.json`. Para regenerarlos a partir del modelo
+de ajuste fino:
+
+    python modulo_2/run_export_app_model.py
+
+El script renombra las claves del modelo y verifica que el exportado dé las mismas salidas.
+Con el preprocesamiento de la aplicación (que redimensiona la imagen original, sin pasar por
+la copia reducida), el F1 macro en prueba es 0,850, el mismo del análisis.
 
 ## Pruebas
 

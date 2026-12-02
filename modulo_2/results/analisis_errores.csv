@@ -1,0 +1,11 @@
+path,class,label,pred,pred_class,correct,group,confidence
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/other_activities/2019-04-2416-08-09.png,other_activities,0,2,talking_phone,False,871,0.99215466
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/other_activities/img_27671.jpg,other_activities,0,1,safe_driving,False,339,0.98750997
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/safe_driving/img_100605.jpg,safe_driving,1,0,other_activities,False,336,0.9822583
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/safe_driving/img_73679.jpg,safe_driving,1,0,other_activities,False,286,0.95954233
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/talking_phone/img_38427.jpg,talking_phone,2,3,texting_phone,False,178,0.9963672
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/talking_phone/img_41743.jpg,talking_phone,2,3,texting_phone,False,248,0.9548505
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/texting_phone/2019-04-2416-52-00.png,texting_phone,3,1,safe_driving,False,891,0.9430518
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/texting_phone/2019-04-2416-09-38.png,texting_phone,3,4,turning,False,749,0.86946476
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/turning/IMG_20240930_133116699_HDR_AE.jpg,turning,4,0,other_activities,False,712,0.9676903
+data/raw/modulo_2/Multi-Class Driver Behavior Image Dataset/turning/IMG_20240930_135525453_HDR_AE.jpg,turning,4,1,safe_driving,False,481,0.9463825
